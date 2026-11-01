@@ -1,0 +1,1736 @@
+erDiagram
+	tenant_users }o--|| tenants : references
+	tenant_users }o--|| auth_user : references
+	tenant_users }o--|| tenant_users : references
+	auth_group_permissions }o--|| auth_group : references
+	auth_group_permissions }o--|| auth_permission : references
+	tenant_role_assignments }o--|| tenants : references
+	tenant_role_assignments }o--|| tenant_users : references
+	tenant_role_assignments }o--|| tenant_groups : references
+	tenant_role_assignments }o--|| tenant_users : references
+	employees }o--|| tenants : references
+	employees }o--|| tenant_users : references
+	employee_addresses }o--|| tenants : references
+	employee_addresses }o--|| employees : references
+	plan_entitlements }o--|| plans : references
+	plan_entitlements }o--|| features : references
+	subscriptions }o--|| tenants : references
+	subscriptions }o--|| plans : references
+	tenant_entitlement_overrides }o--|| tenants : references
+	tenant_entitlement_overrides }o--|| features : references
+	checkout_sessions }o--|| tenants : references
+	checkout_sessions }o--|| auth_user : references
+	checkout_sessions }o--|| plans : references
+	pending_trial_applications }o--|| plans : references
+	pending_trial_applications }o--|| auth_user : references
+	pending_trial_applications }o--|| tenants : references
+	payment_transactions }o--|| tenants : references
+	payment_transactions }o--|| checkout_sessions : references
+	payment_transactions }o--|| subscriptions : references
+	payment_events }o--|| tenants : references
+	payment_events }o--|| payment_transactions : references
+	tenant_invitations }o--|| tenants : references
+	tenant_invitations }o--|| tenant_users : references
+	tenant_invitations }o--|| tenant_groups : references
+	tenant_invitations }o--|| tenant_users : references
+	auth_permission }o--|| django_content_type : references
+	user_profiles }o--|| auth_user : references
+	tenant_groups }o--|| tenants : references
+	tenant_groups }o--|| auth_group : references
+	auth_user_groups }o--|| auth_user : references
+	auth_user_groups }o--|| auth_group : references
+	auth_user_user_permissions }o--|| auth_user : references
+	auth_user_user_permissions }o--|| auth_permission : references
+	tenant_profiles ||--o{ tenants : references
+	tenant_addresses ||--o{ tenants : references
+	tenant_number_sequences ||--o{ tenants : references
+	audit_events }o--|| tenants : references
+	audit_events }o--|| tenant_users : references
+	departments }o--|| tenants : references
+	departments }o--|| departments : references
+	job_positions }o--|| tenants : references
+	employees }o--|| departments : references
+	employees }o--|| job_positions : references
+	employees }o--|| employees : references
+	employee_employment_versions }o--|| tenants : references
+	employee_employment_versions }o--|| employees : references
+	employee_employment_versions }o--|| departments : references
+	employee_employment_versions }o--|| job_positions : references
+	employee_employment_versions }o--|| employees : references
+	employee_employment_versions }o--|| tenant_users : references
+	employees }o--|| employee_employment_versions : references
+	clients }o--|| tenants : references
+	clients }o--|| tenant_users : references
+	client_addresses }o--|| tenants : references
+	client_addresses }o--|| clients : references
+	client_contacts }o--|| tenants : references
+	client_contacts }o--|| clients : references
+	client_contacts }o--|| tenant_users : references
+	client_contact_addresses }o--|| tenants : references
+	client_contact_addresses }o--|| client_contacts : references
+	calendar_events }o--|| tenants : references
+	calendar_events }o--|| tenant_users : references
+	calendar_events }o--|| tenant_users : references
+	calendar_events }o--|| clients : references
+	calendar_event_participants }o--|| tenants : references
+	calendar_event_participants }o--|| calendar_events : references
+	calendar_event_participants }o--|| tenant_users : references
+	calendar_event_reminders }o--|| tenants : references
+	calendar_event_reminders }o--|| calendar_events : references
+	calendar_recurrence_rules }o--|| tenants : references
+	calendar_recurrence_rules ||--|| calendar_events : references
+	calendar_event_attachments }o--|| tenants : references
+	calendar_event_attachments }o--|| calendar_events : references
+	calendar_event_attachments }o--|| tenant_users : references
+	calendar_availability_rules }o--|| tenants : references
+	calendar_availability_rules }o--|| tenant_users : references
+	task_categories }o--|| tenants : references
+	task_categories }o--|| tenant_users : references
+	tasks }o--|| tenants : references
+	tasks }o--|| task_categories : references
+	tasks }o--|| clients : references
+	tasks }o--|| tenant_users : references
+	tasks }o--|| tenant_users : references
+	task_collaborators }o--|| tenants : references
+	task_collaborators }o--|| tasks : references
+	task_collaborators }o--|| tenant_users : references
+	task_collaborators }o--|| tenant_users : references
+	task_attachments }o--|| tenants : references
+	task_attachments }o--|| tasks : references
+	task_attachments }o--|| tenant_users : references
+	task_time_sessions }o--|| tenants : references
+	task_time_sessions }o--|| tasks : references
+	task_time_sessions }o--|| tenant_users : references
+	service_fees }o--|| tenants : references
+	service_fees }o--|| tenant_users : references
+	quotations }o--|| tenants : references
+	quotations }o--|| clients : references
+	quotations }o--|| client_contacts : references
+	quotations }o--|| tenant_users : references
+	quotations }o--|| tenant_users : references
+	quotation_items }o--|| tenants : references
+	quotation_items }o--|| quotations : references
+	quotation_items }o--|| service_fees : references
+	quotation_milestones }o--|| tenants : references
+	quotation_milestones }o--|| quotation_items : references
+	quotation_approval_requests }o--|| tenants : references
+	quotation_approval_requests }o--|| quotations : references
+	quotation_approval_requests }o--|| tenant_users : references
+	quotation_approval_requests }o--|| tenant_users : references
+	quotation_deliveries }o--|| tenants : references
+	quotation_deliveries }o--|| quotations : references
+	quotation_deliveries }o--|| tenant_users : references
+	quotation_responses }o--|| tenants : references
+	quotation_responses }o--|| quotations : references
+	quotation_responses }o--|| tenant_users : references
+	quotation_attachments }o--|| tenants : references
+	quotation_attachments }o--|| quotations : references
+	quotation_attachments }o--|| tenant_users : references
+	matter_types }o--|| tenants : references
+	matter_types }o--|| tenant_users : references
+	matters }o--|| tenants : references
+	matters }o--|| matter_types : references
+	matters }o--|| tenant_users : references
+	matters }o--|| tenant_users : references
+	matter_clients }o--|| tenants : references
+	matter_clients }o--|| matters : references
+	matter_clients }o--|| clients : references
+	matter_clients }o--|| tenant_users : references
+	matter_parties }o--|| tenants : references
+	matter_parties }o--|| matters : references
+	matter_parties }o--|| clients : references
+	matter_parties }o--|| tenant_users : references
+	matter_team_members }o--|| tenants : references
+	matter_team_members }o--|| matters : references
+	matter_team_members }o--|| tenant_users : references
+	matter_team_members }o--|| tenant_users : references
+	matter_conflict_checks }o--|| tenants : references
+	matter_conflict_checks }o--|| matters : references
+	matter_conflict_checks }o--|| tenant_users : references
+	matter_conflict_findings }o--|| tenants : references
+	matter_conflict_findings }o--|| matter_conflict_checks : references
+	matter_conflict_findings }o--|| tenant_users : references
+	matter_risk_assessments }o--|| tenants : references
+	matter_risk_assessments }o--|| matters : references
+	matter_risk_assessments }o--|| tenant_users : references
+	matter_risk_assessments }o--|| tenant_users : references
+	matter_status_history }o--|| tenants : references
+	matter_status_history }o--|| matters : references
+	matter_status_history }o--|| tenant_users : references
+	time_entries }o--|| tenants : references
+	time_entries }o--|| matters : references
+	time_entries }o--|| tasks : references
+	time_entries }o--|| tenant_users : references
+	time_entry_approvals }o--|| tenants : references
+	time_entry_approvals }o--|| time_entries : references
+	time_entry_approvals }o--|| tenant_users : references
+	time_entry_approvals }o--|| tenant_users : references
+	calendar_events }o--|| matters : references
+	tasks }o--|| matters : references
+	quotations }o--|| matters : references
+	quotations }o--|| matters : references
+	task_time_sessions }o--|| time_entries : references
+	document_types }o--|| tenants : references
+	document_types }o--|| tenant_users : references
+	document_templates }o--|| tenants : references
+	document_templates }o--|| document_types : references
+	document_templates ||--|| document_template_versions : references
+	document_templates }o--|| tenant_users : references
+	document_template_versions }o--|| tenants : references
+	document_template_versions }o--|| document_templates : references
+	document_template_versions }o--|| tenant_users : references
+	documents }o--|| tenants : references
+	documents }o--|| document_types : references
+	documents }o--|| document_templates : references
+	documents }o--|| matters : references
+	documents }o--|| clients : references
+	documents ||--|| document_versions : references
+	documents }o--|| tenant_users : references
+	documents }o--|| tenant_users : references
+	documents }o--|| tenant_users : references
+	document_versions }o--|| tenants : references
+	document_versions }o--|| documents : references
+	document_versions }o--|| document_versions : references
+	document_versions }o--|| tenant_users : references
+	document_workflow_requests }o--|| tenants : references
+	document_workflow_requests }o--|| documents : references
+	document_workflow_requests }o--|| document_versions : references
+	document_workflow_requests }o--|| tenant_users : references
+	document_workflow_requests }o--|| tenant_users : references
+	document_signature_requests }o--|| tenants : references
+	document_signature_requests }o--|| documents : references
+	document_signature_requests }o--|| document_versions : references
+	document_signature_requests }o--|| tenant_users : references
+	document_signature_requests }o--|| client_contacts : references
+	document_access_grants }o--|| tenants : references
+	document_access_grants }o--|| documents : references
+	document_access_grants }o--|| tenant_users : references
+	document_access_grants }o--|| client_contacts : references
+	document_access_grants }o--|| tenant_users : references
+	document_generation_runs }o--|| tenants : references
+	document_generation_runs }o--|| documents : references
+	document_generation_runs }o--|| document_template_versions : references
+	document_generation_runs }o--|| tenant_users : references
+	document_generation_runs }o--|| document_versions : references
+	calendar_event_attachments }o--|| documents : references
+	task_attachments }o--|| documents : references
+	quotation_attachments }o--|| documents : references
+	quotations }o--|| document_templates : references
+	quotations }o--|| documents : references
+	time_entries }o--|| documents : references
+	sales_orders }o--|| tenants : references
+	sales_orders }o--|| quotations : references
+	sales_orders }o--|| clients : references
+	sales_orders }o--|| matters : references
+	sales_orders }o--|| tenant_users : references
+	sales_order_items }o--|| tenants : references
+	sales_order_items }o--|| sales_orders : references
+	sales_order_items }o--|| quotation_items : references
+	billing_schedules }o--|| tenants : references
+	billing_schedules }o--|| sales_orders : references
+	billing_schedules }o--|| quotation_milestones : references
+	invoices }o--|| tenants : references
+	invoices }o--|| sales_orders : references
+	invoices }o--|| clients : references
+	invoices }o--|| matters : references
+	invoices }o--|| documents : references
+	invoices }o--|| tenant_users : references
+	invoice_items }o--|| tenants : references
+	invoice_items }o--|| invoices : references
+	invoice_items }o--|| sales_order_items : references
+	invoice_items }o--|| time_entries : references
+	invoice_items }o--|| matter_expenses : references
+	invoice_adjustments }o--|| tenants : references
+	invoice_adjustments }o--|| invoices : references
+	invoice_adjustments }o--|| tenant_users : references
+	invoice_adjustments }o--|| tenant_users : references
+	payments }o--|| tenants : references
+	payments }o--|| clients : references
+	payments }o--|| matters : references
+	payments }o--|| tenant_users : references
+	payment_allocations }o--|| tenants : references
+	payment_allocations }o--|| payments : references
+	payment_allocations }o--|| invoices : references
+	payment_allocations }o--|| tenant_users : references
+	client_deposits }o--|| tenants : references
+	client_deposits }o--|| clients : references
+	client_deposits }o--|| matters : references
+	client_deposits }o--|| tenant_users : references
+	deposit_transactions }o--|| tenants : references
+	deposit_transactions }o--|| client_deposits : references
+	deposit_transactions }o--|| payments : references
+	deposit_transactions }o--|| invoices : references
+	deposit_transactions }o--|| tenant_users : references
+	deposit_refund_requests }o--|| tenants : references
+	deposit_refund_requests }o--|| client_deposits : references
+	deposit_refund_requests }o--|| tenant_users : references
+	deposit_refund_requests }o--|| tenant_users : references
+	payment_refund_requests }o--|| tenants : references
+	payment_refund_requests }o--|| payments : references
+	payment_refund_requests }o--|| tenant_users : references
+	payment_refund_requests }o--|| tenant_users : references
+	billing_documents }o--|| tenants : references
+	billing_documents }o--|| invoices : references
+	billing_documents }o--|| payments : references
+	billing_documents }o--|| documents : references
+	billing_documents }o--|| tenant_users : references
+	matter_expenses }o--|| tenants : references
+	matter_expenses }o--|| matters : references
+	matter_expenses }o--|| tasks : references
+	matter_expenses }o--|| tenant_users : references
+	matter_expenses }o--|| documents : references
+	matter_expenses }o--|| tenant_users : references
+	matter_expenses }o--|| tenant_users : references
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+		TEXT legal_name
+		TEXT tax_id
+		VARCHAR(2) country_code
+		TEXT default_language
+		TEXT timezone
+		TEXT status
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+		TIMESTAMPTZ archived_at
+	}
+
+	auth_user {
+		BIGINT id
+		VARCHAR(128) password
+		TIMESTAMPTZ last_login
+		BOOLEAN is_superuser
+		VARCHAR(150) username
+		VARCHAR(150) first_name
+		VARCHAR(150) last_name
+		VARCHAR(254) email
+		BOOLEAN is_staff
+		BOOLEAN is_active
+		TIMESTAMPTZ date_joined
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT user_id
+		VARCHAR(150) invited_email
+		TEXT status
+		TEXT invitation_status
+		TEXT preferred_language
+		BIGINT invited_by_tenant_user_id
+		TIMESTAMPTZ invited_at
+		TIMESTAMPTZ last_invitation_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	auth_group {
+		BIGINT id
+		VARCHAR(150) name
+	}
+
+	auth_permission {
+		BIGINT id
+		VARCHAR(255) name
+		BIGINT content_type_id
+		VARCHAR(100) codename
+	}
+
+	auth_group_permissions {
+		BIGINT id
+		BIGINT group_id
+		BIGINT permission_id
+	}
+
+	tenant_role_assignments {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		BIGINT tenant_group_id
+		BIGINT assigned_by_tenant_user_id
+		TIMESTAMPTZ assigned_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	employees {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		VARCHAR(50) employee_number
+		TEXT profile_image_url
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		VARCHAR(254) work_email
+		VARCHAR(16) work_phone
+		VARCHAR(16) work_mobile
+		BIGINT current_employment_version_id
+		BIGINT department_id
+		BIGINT job_position_id
+		BIGINT manager_employee_id
+		VARCHAR(20) employment_type
+		DATE contract_start_date
+		DATE contract_end_date
+		DATE employment_start_date
+		VARCHAR(254) private_email
+		VARCHAR(16) private_phone
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		VARCHAR(200) language_proficiency
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat_id
+		TEXT[] tags
+		TEXT status
+		DATE departure_date
+		TEXT departure_reason
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+		VARCHAR(50) employee_number_key
+	}
+
+	employee_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT employee_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	plans {
+		BIGINT id
+		UUID public_id
+		TEXT code
+		TEXT name
+		NUMERIC(12,2) monthly_price
+		NUMERIC(12,2) annual_price
+		VARCHAR(3) currency
+		INTEGER default_user_limit
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	features {
+		BIGINT id
+		UUID public_id
+		TEXT code
+		TEXT name
+		TEXT description
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	plan_entitlements {
+		BIGINT id
+		BIGINT plan_id
+		BIGINT feature_id
+		BOOLEAN enabled
+		INTEGER limit_value
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	subscriptions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT plan_id
+		TEXT status
+		TEXT billing_period
+		INTEGER licensed_user_limit
+		VARCHAR(3) currency
+		NUMERIC(12,2) unit_amount
+		TIMESTAMPTZ trial_starts_at
+		TIMESTAMPTZ trial_ends_at
+		TIMESTAMPTZ current_period_starts_at
+		TIMESTAMPTZ current_period_ends_at
+		TIMESTAMPTZ cancel_at
+		TIMESTAMPTZ canceled_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_entitlement_overrides {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT feature_id
+		BOOLEAN enabled
+		INTEGER limit_value
+		TEXT reason
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	checkout_sessions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT buyer_user_id
+		BIGINT plan_id
+		VARCHAR(150) email
+		TEXT firm_name
+		TEXT billing_period
+		INTEGER user_quantity
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) discount
+		NUMERIC(12,2) tax
+		NUMERIC(12,2) total
+		VARCHAR(3) currency
+		TEXT status
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	pending_trial_applications {
+		BIGINT id
+		UUID public_id
+		BIGINT plan_id
+		BIGINT resulting_user_id
+		BIGINT resulting_tenant_id
+		VARCHAR(150) email
+		TEXT applicant_name
+		TEXT firm_name
+		VARCHAR(16) phone
+		TEXT company_size
+		TEXT verification_token_hash
+		TEXT status
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ verified_at
+		TIMESTAMPTZ provisioned_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	payment_transactions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT checkout_session_id
+		BIGINT subscription_id
+		TEXT provider
+		TEXT external_transaction_id
+		TEXT idempotency_key
+		TEXT status
+		NUMERIC(12,2) amount
+		VARCHAR(3) currency
+		TEXT failure_code
+		TEXT failure_message
+		TIMESTAMPTZ succeeded_at
+		TIMESTAMPTZ failed_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	payment_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT payment_transaction_id
+		TEXT provider
+		TEXT external_event_id
+		TEXT event_type
+		JSONB payload
+		TEXT payload_hash
+		TEXT status
+		TIMESTAMPTZ received_at
+		TIMESTAMPTZ processed_at
+		TEXT error_message
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_invitations {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		BIGINT tenant_group_id
+		BIGINT invited_by_tenant_user_id
+		TEXT token_hash
+		TEXT status
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ revoked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	django_content_type {
+		BIGINT id
+		VARCHAR(100) app_label
+		VARCHAR(100) model
+	}
+
+	user_profiles {
+		BIGINT id
+		UUID public_id
+		BIGINT user_id
+		TEXT display_name
+		TEXT phone
+		TIMESTAMPTZ email_verified_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_groups {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT group_id
+		TEXT code
+		TEXT display_name
+		BOOLEAN is_system
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	auth_user_groups {
+		BIGINT id
+		BIGINT user_id
+		BIGINT group_id
+	}
+
+	auth_user_user_permissions {
+		BIGINT id
+		BIGINT user_id
+		BIGINT permission_id
+	}
+
+	tenant_profiles {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(254) company_email
+		TEXT website
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		TEXT postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_number_sequences {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT sequence_key
+		VARCHAR(20) prefix
+		BIGINT next_number
+		SMALLINT padding
+		TIMESTAMPTZ last_issued_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	audit_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT actor_tenant_user_id
+		TEXT module
+		TEXT action
+		TEXT entity_type
+		UUID entity_public_id
+		BIGINT entity_id
+		JSONB before_data
+		JSONB after_data
+		UUID request_id
+		INET ip_address
+		TEXT user_agent
+		TIMESTAMPTZ occurred_at
+	}
+
+	departments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		BIGINT parent_department_id
+		TEXT status
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	job_positions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		TEXT status
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	employee_employment_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT employee_id
+		DATE effective_from
+		BIGINT department_id
+		BIGINT job_position_id
+		BIGINT manager_employee_id
+		VARCHAR(20) employment_type
+		DATE contract_start_date
+		DATE contract_end_date
+		VARCHAR(255) change_reason
+		BOOLEAN is_active
+		BIGINT recorded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT client_number
+		TEXT category
+		TEXT kind
+		TEXT display_name
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		DATE birth_date
+		VARCHAR(100) occupation
+		VARCHAR(255) organization_name
+		VARCHAR(20) registration_number
+		VARCHAR(100) contact_name
+		VARCHAR(16) phone
+		VARCHAR(10) phone_extension
+		VARCHAR(254) email
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat
+		SMALLINT credit_term_days
+		BOOLEAN is_vip
+		TEXT billing_cadence
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contacts {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_id
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		VARCHAR(16) phone
+		VARCHAR(10) phone_extension
+		VARCHAR(254) email
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contact_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_contact_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT owner_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		BIGINT client_id
+		BIGINT matter_id
+		TEXT title
+		TEXT event_type
+		TEXT description
+		TEXT location
+		TIMESTAMPTZ starts_at
+		TIMESTAMPTZ ends_at
+		TEXT timezone
+		BOOLEAN is_all_day
+		BOOLEAN is_private
+		TEXT busy_status
+		TEXT status
+		TIMESTAMPTZ cancelled_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_event_participants {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		BIGINT tenant_user_id
+		BOOLEAN is_organizer
+		TIMESTAMPTZ created_at
+	}
+
+	calendar_event_reminders {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT channel
+		INTEGER minutes_before
+		BOOLEAN is_enabled
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_recurrence_rules {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT frequency
+		SMALLINT interval
+		SMALLINT[] by_weekdays
+		SMALLINT day_of_month
+		TEXT end_type
+		DATE ends_on
+		INTEGER occurrence_count
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_event_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		BIGINT document_id
+	}
+
+	calendar_availability_rules {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		SMALLINT weekday
+		TIME starts_at
+		TIME ends_at
+		TEXT timezone
+		DATE effective_from
+		DATE effective_to
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	task_categories {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		TEXT description
+		BOOLEAN is_system
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tasks {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT category_id
+		BIGINT client_id
+		BIGINT matter_id
+		BIGINT primary_assignee_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		TEXT title
+		TEXT description
+		DATE start_date
+		DATE due_date
+		TEXT priority
+		TEXT status
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ cancelled_at
+		BOOLEAN is_private
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	task_collaborators {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT task_id
+		BIGINT tenant_user_id
+		BIGINT added_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	task_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT task_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		BIGINT document_id
+	}
+
+	task_time_sessions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT task_id
+		BIGINT tenant_user_id
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ stopped_at
+		BIGINT duration_seconds
+		TEXT status
+		BIGINT matter_time_entry_id
+		TEXT note
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	service_fees {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT description
+		TEXT default_pricing_model
+		NUMERIC(12,2) default_rate
+		VARCHAR(3) currency
+		VARCHAR(50) unit_label
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotations {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT quotation_number
+		BIGINT client_id
+		BIGINT client_contact_id
+		BIGINT matter_id
+		BIGINT responsible_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		INTEGER revision_number
+		TEXT service_type
+		VARCHAR(3) currency
+		TEXT scope_of_work
+		TEXT limitations
+		TEXT terms_and_conditions
+		DATE valid_until
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) urgent_fee_amount
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) tax_amount
+		NUMERIC(12,2) total_amount
+		TEXT status
+		TIMESTAMPTZ submitted_at
+		TIMESTAMPTZ approved_at
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ responded_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ rejected_at
+		TIMESTAMPTZ converted_at
+		TIMESTAMPTZ cancelled_at
+		BIGINT document_template_id
+		BIGINT contract_document_id
+		BIGINT converted_matter_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotation_items {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		BIGINT service_fee_id
+		INTEGER sort_order
+		TEXT description
+		TEXT pricing_model
+		NUMERIC(12,2) quantity
+		NUMERIC(12,2) unit_price
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) urgent_fee_amount
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) total_amount
+		TEXT notes
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotation_milestones {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_item_id
+		INTEGER sequence_number
+		VARCHAR(150) title
+		TEXT description
+		NUMERIC(12,2) amount
+		TEXT due_condition
+		INTEGER due_days_after_acceptance
+		TEXT status
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotation_approval_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_deliveries {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER revision_number
+		VARCHAR(254) recipient_email
+		BIGINT sent_by_tenant_user_id
+		TEXT channel
+		TEXT delivery_status
+		TEXT provider_message_id
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ delivered_at
+		TEXT failure_message
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_responses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER revision_number
+		TEXT response
+		TEXT response_source
+		TEXT customer_name
+		VARCHAR(254) customer_email
+		BIGINT recorded_by_tenant_user_id
+		TIMESTAMPTZ responded_at
+		TEXT comment
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		TEXT document_role
+		BIGINT document_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	matter_types {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT description
+		BOOLEAN is_system
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT matter_number
+		BIGINT matter_type_id
+		TEXT title
+		VARCHAR(100) case_number
+		TEXT court_name
+		TEXT description
+		BIGINT lead_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		TEXT status
+		TEXT billing_status
+		TEXT acceptance_status
+		TEXT current_risk_level
+		TIMESTAMPTZ opened_at
+		TIMESTAMPTZ closed_at
+		DATE retention_starts_on
+		TEXT closure_reason
+		TEXT outcome_summary
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matter_clients {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT client_id
+		BOOLEAN is_primary
+		BOOLEAN is_billing_party
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	matter_parties {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT linked_client_id
+		TEXT party_type
+		TEXT party_role
+		TEXT display_name
+		TEXT normalized_name_key
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		VARCHAR(20) registration_number
+		TEXT notes
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matter_team_members {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT tenant_user_id
+		TEXT role_code
+		TEXT status
+		BIGINT assigned_by_tenant_user_id
+		TIMESTAMPTZ assigned_at
+		TIMESTAMPTZ removed_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matter_conflict_checks {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT status
+		BIGINT checked_by_tenant_user_id
+		TIMESTAMPTZ checked_at
+		TEXT summary
+		TEXT decision_reason
+		TIMESTAMPTZ created_at
+	}
+
+	matter_conflict_findings {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT conflict_check_id
+		TEXT matched_entity_type
+		BIGINT matched_entity_id
+		TEXT severity
+		TEXT description
+		TEXT resolution
+		BIGINT resolved_by_tenant_user_id
+		TIMESTAMPTZ resolved_at
+		TIMESTAMPTZ created_at
+	}
+
+	matter_risk_assessments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT risk_level
+		TEXT recommendation
+		TEXT decision
+		TEXT reason
+		BIGINT assessed_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TIMESTAMPTZ assessed_at
+		TIMESTAMPTZ decided_at
+		TIMESTAMPTZ created_at
+	}
+
+	matter_status_history {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT from_status
+		TEXT to_status
+		TEXT reason
+		BIGINT changed_by_tenant_user_id
+		TIMESTAMPTZ changed_at
+		TIMESTAMPTZ created_at
+	}
+
+	time_entries {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT task_id
+		BIGINT document_id
+		BIGINT tenant_user_id
+		TEXT entry_method
+		DATE work_date
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ ended_at
+		INTEGER duration_minutes
+		TEXT work_type
+		TEXT description
+		BOOLEAN is_billable
+		NUMERIC(12,2) hourly_rate
+		NUMERIC(12,2) billable_amount
+		VARCHAR(3) currency
+		TEXT status
+		TIMESTAMPTZ submitted_at
+		TIMESTAMPTZ approved_at
+		TIMESTAMPTZ locked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	time_entry_approvals {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT time_entry_id
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	document_types {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT category
+		BOOLEAN requires_approval
+		BOOLEAN requires_signature
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_templates {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_type_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(200) name
+		TEXT description
+		BIGINT court_id
+		BIGINT court_case_type_id
+		BIGINT current_version_id
+		TEXT status
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_template_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_template_id
+		INTEGER version_number
+		TEXT storage_object_key
+		TEXT file_name
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		VARCHAR(64) checksum_sha256
+		JSONB variable_schema
+		JSONB conditional_rules
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT document_number
+		BIGINT document_type_id
+		BIGINT document_template_id
+		BIGINT matter_id
+		BIGINT client_id
+		TEXT title
+		TEXT status
+		BIGINT current_version_id
+		BIGINT owner_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		BOOLEAN is_locked
+		BIGINT locked_by_tenant_user_id
+		TIMESTAMPTZ locked_at
+		BOOLEAN legal_hold
+		DATE retention_until
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		INTEGER version_number
+		TEXT storage_object_key
+		TEXT file_name
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		VARCHAR(64) checksum_sha256
+		TEXT source
+		BIGINT restored_from_version_id
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	document_workflow_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT document_version_id
+		TEXT workflow_type
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT assigned_to_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	document_signature_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT document_version_id
+		TEXT signer_type
+		BIGINT signer_tenant_user_id
+		BIGINT signer_client_contact_id
+		TEXT external_signer_name
+		VARCHAR(254) external_signer_email
+		INTEGER signing_order
+		TEXT provider
+		TEXT provider_envelope_id
+		TEXT status
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ viewed_at
+		TIMESTAMPTZ signed_at
+		TIMESTAMPTZ declined_at
+		JSONB signature_evidence
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_access_grants {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		TEXT principal_type
+		BIGINT tenant_user_id
+		BIGINT client_contact_id
+		VARCHAR(254) external_email
+		TEXT access_level
+		TEXT token_hash
+		TIMESTAMPTZ expires_at
+		BIGINT granted_by_tenant_user_id
+		TIMESTAMPTZ revoked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_generation_runs {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT template_version_id
+		BIGINT requested_by_tenant_user_id
+		JSONB input_data
+		TEXT status
+		BIGINT output_document_version_id
+		TEXT error_message
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ created_at
+	}
+
+	sales_orders {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		BIGINT client_id
+		BIGINT matter_id
+		DATE order_date
+		VARCHAR(3) currency
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) tax_amount
+		NUMERIC(12,2) total_amount
+		TEXT status
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	sales_order_items {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT sales_order_id
+		BIGINT quotation_item_id
+		INTEGER sort_order
+		TEXT description
+		TEXT pricing_model
+		NUMERIC(12,2) quantity
+		NUMERIC(12,2) unit_price
+		NUMERIC(12,2) amount
+		TEXT billing_status
+		TIMESTAMPTZ created_at
+	}
+
+	billing_schedules {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT sales_order_id
+		BIGINT quotation_milestone_id
+		INTEGER sequence_number
+		TEXT description
+		NUMERIC(12,2) amount
+		TEXT due_type
+		DATE due_date
+		TEXT status
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	invoices {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT invoice_number
+		BIGINT sales_order_id
+		BIGINT client_id
+		BIGINT matter_id
+		DATE issue_date
+		DATE due_date
+		VARCHAR(3) currency
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) tax_amount
+		NUMERIC(12,2) total_amount
+		NUMERIC(12,2) amount_paid
+		NUMERIC(12,2) balance_due
+		TEXT status
+		BIGINT document_id
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ paid_at
+		TIMESTAMPTZ cancelled_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	invoice_items {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT invoice_id
+		BIGINT sales_order_item_id
+		BIGINT time_entry_id
+		BIGINT matter_expense_id
+		TEXT line_type
+		INTEGER sort_order
+		TEXT description
+		NUMERIC(12,2) quantity
+		NUMERIC(12,2) unit_price
+		NUMERIC(12,2) amount
+		TIMESTAMPTZ created_at
+	}
+
+	invoice_adjustments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT invoice_id
+		TEXT adjustment_type
+		NUMERIC(12,2) amount
+		TEXT reason
+		TEXT status
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	payments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT payment_number
+		BIGINT client_id
+		BIGINT matter_id
+		TIMESTAMPTZ received_at
+		TEXT payment_method
+		NUMERIC(12,2) amount
+		VARCHAR(3) currency
+		TEXT status
+		TEXT provider
+		TEXT external_transaction_id
+		TEXT idempotency_key
+		BIGINT recorded_by_tenant_user_id
+		TEXT note
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	payment_allocations {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT payment_id
+		BIGINT invoice_id
+		NUMERIC(12,2) amount
+		BIGINT allocated_by_tenant_user_id
+		TIMESTAMPTZ allocated_at
+	}
+
+	client_deposits {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT deposit_number
+		BIGINT client_id
+		BIGINT matter_id
+		VARCHAR(3) currency
+		NUMERIC(12,2) total_received
+		NUMERIC(12,2) total_applied
+		NUMERIC(12,2) total_refunded
+		NUMERIC(12,2) balance
+		TEXT status
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	deposit_transactions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_deposit_id
+		TEXT transaction_type
+		NUMERIC(12,2) amount
+		BIGINT payment_id
+		BIGINT invoice_id
+		TIMESTAMPTZ occurred_at
+		BIGINT actor_tenant_user_id
+		TEXT note
+		TIMESTAMPTZ created_at
+	}
+
+	deposit_refund_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_deposit_id
+		NUMERIC(12,2) amount
+		TEXT reason
+		TEXT status
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	payment_refund_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT payment_id
+		NUMERIC(12,2) amount
+		TEXT reason
+		TEXT status
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT provider_refund_id
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	billing_documents {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT document_kind
+		TEXT document_number
+		BIGINT invoice_id
+		BIGINT payment_id
+		BIGINT document_id
+		TEXT status
+		BIGINT issued_by_tenant_user_id
+		TIMESTAMPTZ issued_at
+		TIMESTAMPTZ voided_at
+		TEXT void_reason
+		TIMESTAMPTZ created_at
+	}
+
+	matter_expenses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT task_id
+		BIGINT incurred_by_tenant_user_id
+		DATE expense_date
+		TEXT category
+		TEXT description
+		NUMERIC(12,2) amount
+		VARCHAR(3) currency
+		BOOLEAN is_billable
+		TEXT status
+		BIGINT receipt_document_id
+		BIGINT approved_by_tenant_user_id
+		TIMESTAMPTZ approved_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
