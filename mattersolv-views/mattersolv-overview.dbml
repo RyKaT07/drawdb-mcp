@@ -1,0 +1,260 @@
+Table tenants [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	slug text [ not null, unique ]
+	name text [ not null ]
+
+	Note: 'External reference from the tenants module. Open that module view for all columns.'
+}
+
+Table tenant_users [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; never trust the request header without membership validation.' ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_tenant_users_tenant_id', unique ]
+	}
+
+	Note: 'External reference from the tenant_users module. Open that module view for all columns.'
+}
+
+Table employees [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_user_id bigint
+	manager_employee_id bigint
+
+	indexes {
+		(tenant_user_id) [ name: 'idx_employees_tenant_user' ]
+	}
+
+	Note: 'External reference from the employees module. Open that module view for all columns.'
+}
+
+Table subscriptions [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; never trust the request header without membership validation.' ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_subscriptions_tenant_id', unique ]
+	}
+
+	Note: 'External reference from the subscriptions module. Open that module view for all columns.'
+}
+
+Table audit_events [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal identity key. Use with occurred_at to order events sharing the same transaction timestamp.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'UUID v7 exposed through APIs and usable to derive an occurred_at range after partitioning.' ]
+	tenant_id bigint [ not null, note: 'Required RLS boundary; composite actor FK must use (tenant_id, actor_tenant_user_id).' ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_audit_events_tenant_id', unique ]
+	}
+
+	Note: 'External reference from the audit_events module. Open that module view for all columns.'
+}
+
+Table clients [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	client_number text [ not null ]
+	email varchar(254)
+
+	Note: 'External reference from the clients module. Open that module view for all columns.'
+}
+
+Table matter_clients [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	matter_id bigint [ not null ]
+	client_id bigint [ not null ]
+
+	indexes {
+		(matter_id, client_id) [ name: 'uq_matter_clients_pair', unique ]
+	}
+
+	Note: 'External reference from the matter_clients module. Open that module view for all columns.'
+}
+
+Table matters [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	matter_number text [ not null, note: 'Allocated atomically from tenant_number_sequences where sequence_key = ''matter''.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the matters module. Open that module view for all columns.'
+}
+
+Table tasks [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	client_id bigint [ note: 'Optional linked client.' ]
+	matter_id bigint [ note: 'Optional linked Matter; composite tenant FK required in migration.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the tasks module. Open that module view for all columns.'
+}
+
+Table calendar_events [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	client_id bigint [ note: 'Optional linked client.' ]
+	matter_id bigint [ note: 'Optional linked Matter; composite tenant FK required in migration.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the calendar_events module. Open that module view for all columns.'
+}
+
+Table documents [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	document_number text [ note: 'Nullable until the per-tenant numbering policy in DEV-147/170 is approved.' ]
+	matter_id bigint
+	client_id bigint
+	title text [ not null ]
+
+	Note: 'External reference from the documents module. Open that module view for all columns.'
+}
+
+Table quotations [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	quotation_number text [ not null, note: 'Allocated atomically from tenant_number_sequences where sequence_key = ''quotation''.' ]
+	client_id bigint [ not null ]
+	matter_id bigint [ note: 'Optional linked Matter; composite tenant FK required in migration.' ]
+	contract_document_id bigint [ note: 'Generated engagement-contract Document after acceptance.' ]
+
+	Note: 'External reference from the quotations module. Open that module view for all columns.'
+}
+
+Table sales_orders [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	quotation_id bigint [ not null, unique ]
+	client_id bigint [ not null ]
+	matter_id bigint
+
+	Note: 'External reference from the sales_orders module. Open that module view for all columns.'
+}
+
+Table invoices [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	invoice_number text
+	sales_order_id bigint [ not null ]
+	client_id bigint [ not null ]
+	matter_id bigint
+	document_id bigint
+
+	Note: 'External reference from the invoices module. Open that module view for all columns.'
+}
+
+Table payments [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	client_id bigint [ not null ]
+	matter_id bigint
+
+	Note: 'External reference from the payments module. Open that module view for all columns.'
+}
+
+Ref fk_tenant_users_tenant_id {
+	tenant_users.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_employees_tenant_user_id {
+	employees.tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_subscriptions_tenant_id {
+	subscriptions.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_audit_events_tenant_id {
+	audit_events.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_employees_manager_employee_id {
+	employees.manager_employee_id > employees.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_events_client_id {
+	calendar_events.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tasks_client_id {
+	tasks.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_quotations_client_id {
+	quotations.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_matter_clients_matter_id {
+	matter_clients.matter_id > matters.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_matter_clients_client_id {
+	matter_clients.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_events_matter_id {
+	calendar_events.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tasks_matter_id {
+	tasks.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_quotations_matter_id {
+	quotations.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_documents_matter_id {
+	documents.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_documents_client_id {
+	documents.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_quotations_contract_document_id {
+	quotations.contract_document_id > documents.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_quotation_id {
+	sales_orders.quotation_id > quotations.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_client_id {
+	sales_orders.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_matter_id {
+	sales_orders.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_sales_order_id {
+	invoices.sales_order_id > sales_orders.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_client_id {
+	invoices.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_matter_id {
+	invoices.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_document_id {
+	invoices.document_id > documents.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payments_client_id {
+	payments.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payments_matter_id {
+	payments.matter_id > matters.id [ delete: restrict, update: no action ]
+}

@@ -1,0 +1,267 @@
+erDiagram
+	matter_types }o--|| tenant_users : references
+	matters }o--|| matter_types : references
+	matters }o--|| tenant_users : references
+	matters }o--|| tenant_users : references
+	matter_clients }o--|| matters : references
+	matter_clients }o--|| clients : references
+	matter_clients }o--|| tenant_users : references
+	matter_parties }o--|| matters : references
+	matter_parties }o--|| clients : references
+	matter_parties }o--|| tenant_users : references
+	matter_team_members }o--|| matters : references
+	matter_team_members }o--|| tenant_users : references
+	matter_team_members }o--|| tenant_users : references
+	matter_conflict_checks }o--|| matters : references
+	matter_conflict_checks }o--|| tenant_users : references
+	matter_conflict_findings }o--|| matter_conflict_checks : references
+	matter_conflict_findings }o--|| tenant_users : references
+	matter_risk_assessments }o--|| matters : references
+	matter_risk_assessments }o--|| tenant_users : references
+	matter_risk_assessments }o--|| tenant_users : references
+	matter_status_history }o--|| matters : references
+	matter_status_history }o--|| tenant_users : references
+	time_entries }o--|| matters : references
+	time_entries }o--|| tasks : references
+	time_entries }o--|| tenant_users : references
+	time_entry_approvals }o--|| time_entries : references
+	time_entry_approvals }o--|| tenant_users : references
+	time_entry_approvals }o--|| tenant_users : references
+	calendar_events }o--|| matters : references
+	tasks }o--|| matters : references
+	quotations }o--|| matters : references
+	quotations }o--|| matters : references
+	documents }o--|| matters : references
+	time_entries }o--|| documents : references
+
+	matter_clients {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT client_id
+		BOOLEAN is_primary
+		BOOLEAN is_billing_party
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	matter_conflict_checks {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT status
+		BIGINT checked_by_tenant_user_id
+		TIMESTAMPTZ checked_at
+		TEXT summary
+		TEXT decision_reason
+		TIMESTAMPTZ created_at
+	}
+
+	matter_conflict_findings {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT conflict_check_id
+		TEXT matched_entity_type
+		BIGINT matched_entity_id
+		TEXT severity
+		TEXT description
+		TEXT resolution
+		BIGINT resolved_by_tenant_user_id
+		TIMESTAMPTZ resolved_at
+		TIMESTAMPTZ created_at
+	}
+
+	matter_parties {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT linked_client_id
+		TEXT party_type
+		TEXT party_role
+		TEXT display_name
+		TEXT normalized_name_key
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		VARCHAR(20) registration_number
+		TEXT notes
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matter_risk_assessments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT risk_level
+		TEXT recommendation
+		TEXT decision
+		TEXT reason
+		BIGINT assessed_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TIMESTAMPTZ assessed_at
+		TIMESTAMPTZ decided_at
+		TIMESTAMPTZ created_at
+	}
+
+	matter_status_history {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		TEXT from_status
+		TEXT to_status
+		TEXT reason
+		BIGINT changed_by_tenant_user_id
+		TIMESTAMPTZ changed_at
+		TIMESTAMPTZ created_at
+	}
+
+	matter_team_members {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT tenant_user_id
+		TEXT role_code
+		TEXT status
+		BIGINT assigned_by_tenant_user_id
+		TIMESTAMPTZ assigned_at
+		TIMESTAMPTZ removed_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matter_types {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT description
+		BOOLEAN is_system
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT matter_number
+		BIGINT matter_type_id
+		TEXT title
+		VARCHAR(100) case_number
+		TEXT court_name
+		TEXT description
+		BIGINT lead_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		TEXT status
+		TEXT billing_status
+		TEXT acceptance_status
+		TEXT current_risk_level
+		TIMESTAMPTZ opened_at
+		TIMESTAMPTZ closed_at
+		DATE retention_starts_on
+		TEXT closure_reason
+		TEXT outcome_summary
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	time_entries {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT matter_id
+		BIGINT task_id
+		BIGINT document_id
+		BIGINT tenant_user_id
+		TEXT entry_method
+		DATE work_date
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ ended_at
+		INTEGER duration_minutes
+		TEXT work_type
+		TEXT description
+		BOOLEAN is_billable
+		NUMERIC(12,2) hourly_rate
+		NUMERIC(12,2) billable_amount
+		VARCHAR(3) currency
+		TEXT status
+		TIMESTAMPTZ submitted_at
+		TIMESTAMPTZ approved_at
+		TIMESTAMPTZ locked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	time_entry_approvals {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT time_entry_id
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	calendar_events {
+		BIGINT id
+		UUID public_id
+		BIGINT matter_id
+		TEXT title
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		TEXT document_number
+		BIGINT matter_id
+		TEXT title
+	}
+
+	quotations {
+		BIGINT id
+		UUID public_id
+		TEXT quotation_number
+		BIGINT matter_id
+		BIGINT converted_matter_id
+	}
+
+	tasks {
+		BIGINT id
+		UUID public_id
+		BIGINT matter_id
+		TEXT title
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

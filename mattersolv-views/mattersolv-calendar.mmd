@@ -1,0 +1,135 @@
+erDiagram
+	calendar_events }o--|| tenant_users : references
+	calendar_events }o--|| tenant_users : references
+	calendar_events }o--|| clients : references
+	calendar_event_participants }o--|| calendar_events : references
+	calendar_event_participants }o--|| tenant_users : references
+	calendar_event_reminders }o--|| calendar_events : references
+	calendar_recurrence_rules ||--|| calendar_events : references
+	calendar_event_attachments }o--|| calendar_events : references
+	calendar_event_attachments }o--|| tenant_users : references
+	calendar_availability_rules }o--|| tenant_users : references
+	calendar_events }o--|| matters : references
+	calendar_event_attachments }o--|| documents : references
+
+	calendar_availability_rules {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		SMALLINT weekday
+		TIME starts_at
+		TIME ends_at
+		TEXT timezone
+		DATE effective_from
+		DATE effective_to
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_event_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		BIGINT document_id
+	}
+
+	calendar_event_participants {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		BIGINT tenant_user_id
+		BOOLEAN is_organizer
+		TIMESTAMPTZ created_at
+	}
+
+	calendar_event_reminders {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT channel
+		INTEGER minutes_before
+		BOOLEAN is_enabled
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT owner_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		BIGINT client_id
+		BIGINT matter_id
+		TEXT title
+		TEXT event_type
+		TEXT description
+		TEXT location
+		TIMESTAMPTZ starts_at
+		TIMESTAMPTZ ends_at
+		TEXT timezone
+		BOOLEAN is_all_day
+		BOOLEAN is_private
+		TEXT busy_status
+		TEXT status
+		TIMESTAMPTZ cancelled_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	calendar_recurrence_rules {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT calendar_event_id
+		TEXT frequency
+		SMALLINT interval
+		SMALLINT[] by_weekdays
+		SMALLINT day_of_month
+		TEXT end_type
+		DATE ends_on
+		INTEGER occurrence_count
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		TEXT document_number
+		TEXT title
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		TEXT matter_number
+		TEXT title
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

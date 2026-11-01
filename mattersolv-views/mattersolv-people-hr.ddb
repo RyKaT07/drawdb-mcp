@@ -1,0 +1,1615 @@
+{
+  "title": "MatterSolv — People & HR",
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "c4c4b294-d266-4a4f-9680-1764ff8f5f7c",
+      "name": "departments",
+      "x": 100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "9ebe01d9-24e4-441f-9ca3-ed358756410d",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "3cb49528-57da-44bc-89dd-7999d6ebcba5",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "701eb90c-8272-4917-960c-ce3db2abf054",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "11c783a7-e7e4-4592-ab9e-8b6e6e5e84e6",
+          "name": "code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "385061d6-24c1-4bc9-9fda-371b8f73a252",
+          "name": "code_key",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "code_key = lower(btrim(code))",
+          "comment": "Canonical case-insensitive key derived from code by Django.",
+          "size": 50
+        },
+        {
+          "id": "b3204915-f19f-4256-ad1f-1446d7b29080",
+          "name": "name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(name) <> ''",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "6b4fd4d1-2b6f-47ac-907e-5c8ccf2fa7c7",
+          "name": "parent_department_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "db5ac5eb-38da-4dfc-a9b4-207698c61765",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','archived') AND ((status = 'archived') = (archived_at IS NOT NULL))",
+          "comment": ""
+        },
+        {
+          "id": "bf044fb4-854d-40f4-b088-60b19ca3cfe9",
+          "name": "archived_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "95dbd211-fcae-44e5-b3bc-3aedbd7e5696",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "24bfb90c-3c78-4a0f-9b7d-6bedc7148826",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Tenant-owned department catalog adapted from Odoo hr.department. Parent and employee references require composite tenant FKs; normal removal archives the record.",
+      "indices": [
+        {
+          "name": "uq_departments_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_departments_tenant_code_key",
+          "fields": [
+            "tenant_id",
+            "code_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_departments_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_departments_tenant_parent",
+          "fields": [
+            "tenant_id",
+            "parent_department_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#059669"
+    },
+    {
+      "id": "UkZss3kk9Qt3y99bqhhoN",
+      "name": "employee_addresses",
+      "x": 390,
+      "y": 300,
+      "fields": [
+        {
+          "id": "yWgJ_pLMKSF8KKb-kRDTf",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "edb99076-6f21-43d1-ac97-6c607f29cd1e",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "YT9Skb_-EeYKmDNGJ2RM6",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "B0RvrEcR8VucYnXMR98LT",
+          "name": "employee_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OKs9ztrFhrBQh0JmhhI0h",
+          "name": "address_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "address_type IN ('home','contact')",
+          "comment": ""
+        },
+        {
+          "id": "d0jaM0bCVbnaq0NelTmA_",
+          "name": "building",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "udp1jzr4w0-h8XqpHQD0T",
+          "name": "road",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "I20z4kr_zI78CuSP8zFSO",
+          "name": "alley",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "2Z7Sk3phdSzEX4zcFYusY",
+          "name": "subdistrict",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "eTnT-c51Widx4wkJ-YYA0",
+          "name": "district",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "L2ZYCVcSAOMWy18qtT05r",
+          "name": "province",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ASVttBHwdj9MJB0Ska-4h",
+          "name": "postal_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 5
+        },
+        {
+          "id": "zpcSeoPM-ZdTAdPq0csZd",
+          "name": "country_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "TH",
+          "check": "char_length(country_code) = 2",
+          "comment": "",
+          "size": 2
+        },
+        {
+          "id": "VCx_JQke2x2lkoxiHQnKE",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "F0eER9BDKOmGq15_dSQMm",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Normalized home/contact addresses from the employee form. One address per (employee_id,address_type). Migration must enforce composite tenant FK (tenant_id, employee_id) -> employees(tenant_id, id).",
+      "indices": [
+        {
+          "name": "uq_employee_addresses_type",
+          "fields": [
+            "employee_id",
+            "address_type"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_employee_addresses_tenant",
+          "fields": [
+            "tenant_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_employee_addresses_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#059669"
+    },
+    {
+      "id": "b3000000-0000-4000-8000-000000000000",
+      "name": "employee_employment_versions",
+      "x": 680,
+      "y": 300,
+      "fields": [
+        {
+          "id": "b3000001-0000-4000-8000-000000000001",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "b3000002-0000-4000-8000-000000000002",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "b3000003-0000-4000-8000-000000000003",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "b3000004-0000-4000-8000-000000000004",
+          "name": "employee_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Employee whose effective-dated employment state this version records."
+        },
+        {
+          "id": "b3000005-0000-4000-8000-000000000005",
+          "name": "effective_from",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "First tenant-local business date on which this version applies."
+        },
+        {
+          "id": "b3000006-0000-4000-8000-000000000006",
+          "name": "department_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Tenant department for this version."
+        },
+        {
+          "id": "b3000007-0000-4000-8000-000000000007",
+          "name": "job_position_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Tenant job position for this version."
+        },
+        {
+          "id": "b3000008-0000-4000-8000-000000000008",
+          "name": "manager_employee_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "manager_employee_id IS NULL OR manager_employee_id <> employee_id",
+          "comment": "Tenant employee who manages this employee for this version."
+        },
+        {
+          "id": "b3000009-0000-4000-8000-000000000009",
+          "name": "employment_type",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "employment_type IS NULL OR employment_type IN ('employee','worker','student','trainee','contractor','freelance')",
+          "comment": "Stable employment type code adapted from Odoo hr.version.",
+          "size": 20
+        },
+        {
+          "id": "b3000010-0000-4000-8000-000000000010",
+          "name": "contract_start_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Start date of the contract represented by this version."
+        },
+        {
+          "id": "b3000011-0000-4000-8000-000000000011",
+          "name": "contract_end_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "contract_end_date IS NULL OR (contract_start_date IS NOT NULL AND contract_end_date >= contract_start_date)",
+          "comment": "End date of the contract represented by this version."
+        },
+        {
+          "id": "b3000012-0000-4000-8000-000000000012",
+          "name": "change_reason",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Human-readable reason for the employment change.",
+          "size": 255
+        },
+        {
+          "id": "b3000013-0000-4000-8000-000000000013",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": "Inactive versions are voided history and never participate in effective-date selection."
+        },
+        {
+          "id": "b3000014-0000-4000-8000-000000000014",
+          "name": "recorded_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Tenant membership that recorded this version."
+        },
+        {
+          "id": "b3000015-0000-4000-8000-000000000015",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "b3000016-0000-4000-8000-000000000016",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Effective-dated employment state adapted from Odoo hr.version. This table is the source of truth; employees caches the selected current version. Composite tenant FKs, RLS, partial uniqueness, and deferred snapshot validation are installed by the companion migration.",
+      "indices": [
+        {
+          "name": "uq_employee_employment_versions_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_employee_employment_versions_tenant_employee_id",
+          "fields": [
+            "tenant_id",
+            "employee_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_employee_employment_versions_lookup",
+          "fields": [
+            "tenant_id",
+            "employee_id",
+            "effective_from"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#059669"
+    },
+    {
+      "id": "KEIeFlGCgN6AoCX4Qaknn",
+      "name": "employees",
+      "x": 100,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "i8_YG5Kzr1GJiXllhcPfZ",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "d54d876a-5c57-4f8e-ad0d-031440679ab3",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "h7IvX5glGHSWu4y1aaXtu",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "qbUniy5VqiQsePsRQc5hs",
+          "name": "tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "3szAe5wQBZw8fXiBhvekF",
+          "name": "employee_number",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "kMTPxVQikTHJ3Tpsoxmka",
+          "name": "profile_image_url",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "i6d2gpzFPM24-PNzwUiEh",
+          "name": "prefix",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "prefix IN ('mr','mrs','ms','other')",
+          "comment": ""
+        },
+        {
+          "id": "tRBTeOtZ-wpDXdEWM35Lm",
+          "name": "prefix_other",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "AXM_hIp2I2NxohAzUY-Sj",
+          "name": "first_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "6Cqa6k_UkO83TaRdtDIPO",
+          "name": "last_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "fjCH1dM5BbBvOSKNmCE50",
+          "name": "work_email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 254
+        },
+        {
+          "id": "792xti_-o5UyZULhRQ-tJ",
+          "name": "work_phone",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 16
+        },
+        {
+          "id": "jSMruAvYeyFQQQ7mBQiYt",
+          "name": "work_mobile",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 16
+        },
+        {
+          "id": "e2000001-0000-4000-8000-000000000001",
+          "name": "current_employment_version_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Current effective employment version; cached employment fields must match this record at commit."
+        },
+        {
+          "id": "735ab26b-8072-41b0-8c52-903ccbe5b4e3",
+          "name": "department_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "543fd6ac-dc4b-4b6b-8fb4-c18ad02fcd5d",
+          "name": "job_position_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "80bd7f79-2e7f-48d9-aada-750b4c89f642",
+          "name": "manager_employee_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "manager_employee_id IS NULL OR manager_employee_id <> id",
+          "comment": ""
+        },
+        {
+          "id": "e2000002-0000-4000-8000-000000000002",
+          "name": "employment_type",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "employment_type IS NULL OR employment_type IN ('employee','worker','student','trainee','contractor','freelance')",
+          "comment": "Current employment type copied from current_employment_version_id.",
+          "size": 20
+        },
+        {
+          "id": "e2000003-0000-4000-8000-000000000003",
+          "name": "contract_start_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Current contract start copied from current_employment_version_id."
+        },
+        {
+          "id": "e2000004-0000-4000-8000-000000000004",
+          "name": "contract_end_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "contract_end_date IS NULL OR (contract_start_date IS NOT NULL AND contract_end_date >= contract_start_date)",
+          "comment": "Current contract end copied from current_employment_version_id."
+        },
+        {
+          "id": "7Y4--f2V4ReU9jhvKo3_X",
+          "name": "employment_start_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QVNXLOnx8RQA8szL9mm93",
+          "name": "private_email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 254
+        },
+        {
+          "id": "39USlHnpqI476We3Oaovq",
+          "name": "private_phone",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 16
+        },
+        {
+          "id": "bS3zdzLWKO_qpyywxubxp",
+          "name": "identity_document_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "identity_document_type IN ('national_id','passport')",
+          "comment": ""
+        },
+        {
+          "id": "Lp9GKv-57wM6YHysxzJoI",
+          "name": "identity_number",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 13
+        },
+        {
+          "id": "CJaJRkeXWWK44cAh7YkAh",
+          "name": "language_proficiency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 200
+        },
+        {
+          "id": "HeGzkn3LiSTgXnodc542p",
+          "name": "line_id",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 20
+        },
+        {
+          "id": "Hr_5mNpLxU_b17m3vLWeJ",
+          "name": "wechat_id",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 20
+        },
+        {
+          "id": "p3sphIAlGJQT2RgMALJ1T",
+          "name": "tags",
+          "type": "TEXT[]",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "{}",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qP0eHSPlyDhE_rkhoiC1u",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','archived')",
+          "comment": ""
+        },
+        {
+          "id": "FNuygt3yvXJy-TLH5JdPU",
+          "name": "departure_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "rB5sFr91SYyUXW0zZ0_A7",
+          "name": "departure_reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Wqs7fhwiFZZfIAYqH-xDq",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "rEk-MopDpx4LpbHSno9uM",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ad-M3hw4qScQghgnOyZiG",
+          "name": "employee_number_key",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "employee_number_key = lower(btrim(employee_number))",
+          "comment": "Canonical case-insensitive key derived from employee_number by Django.",
+          "size": 50
+        }
+      ],
+      "comment": "Odoo hr.employee adapted for a tenant. tenant_user_id is optional and must be unique per tenant when present. Employment assignment fields are a synchronized current snapshot of employee_employment_versions. Sensitive fields require employees.view_sensitive. Migration must enforce tenant-safe composite foreign keys.",
+      "indices": [
+        {
+          "name": "idx_employees_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_employees_tenant_user",
+          "fields": [
+            "tenant_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_employees_tenant_number_key",
+          "fields": [
+            "tenant_id",
+            "employee_number_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_employees_tenant_user",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_employees_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_employees_tenant_department",
+          "fields": [
+            "tenant_id",
+            "department_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_employees_tenant_job_position",
+          "fields": [
+            "tenant_id",
+            "job_position_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_employees_tenant_manager",
+          "fields": [
+            "tenant_id",
+            "manager_employee_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_employees_tenant_current_employment_version",
+          "fields": [
+            "tenant_id",
+            "current_employment_version_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#059669"
+    },
+    {
+      "id": "a29bad2e-a14b-4de5-88bf-6ab647f22d0a",
+      "name": "job_positions",
+      "x": 390,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "0178a56d-bbe0-4ab2-9170-f7909248f3e1",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "24f1003e-f352-4e8a-b6da-b211d83a617c",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "15ba7d35-5aee-485b-9b1a-ae48e66e017b",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "692c9226-cbb7-47cf-aeab-155840bd2295",
+          "name": "code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "bcb0083b-3ca6-4c49-a43f-c05ba036f0f7",
+          "name": "code_key",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "code_key = lower(btrim(code))",
+          "comment": "Canonical case-insensitive key derived from code by Django.",
+          "size": 50
+        },
+        {
+          "id": "ad3a9330-5e5c-4cf0-812b-87c8a3f014a7",
+          "name": "name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(name) <> ''",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "87d39aff-5102-4a26-9705-75e1b6cf839c",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','archived') AND ((status = 'archived') = (archived_at IS NOT NULL))",
+          "comment": ""
+        },
+        {
+          "id": "7842599c-f13c-4270-baee-ef88e5723f93",
+          "name": "archived_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "58d4a5f1-d30c-437b-920d-c4ad13262e0c",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7d465e7f-c04b-4884-9c1f-5e0d13508f6e",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Tenant-owned position catalog adapted from Odoo hr.job but intentionally independent from departments. Normal removal archives the record.",
+      "indices": [
+        {
+          "name": "uq_job_positions_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_job_positions_tenant_code_key",
+          "fields": [
+            "tenant_id",
+            "code_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_job_positions_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#059669"
+    },
+    {
+      "id": "LLVjEYEdfl3MTj8FCs9UG",
+      "name": "auth_user",
+      "x": 100,
+      "y": 2552,
+      "fields": [
+        {
+          "id": "4xiSHOMIGaLCNYD6GwJ8t",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4a50d781-551b-4263-836e-4c92f8578f6a",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "email = username",
+          "comment": "",
+          "size": 254
+        }
+      ],
+      "comment": "External reference from the auth_user module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "EIt8WECuYSHn6OWablvmi",
+      "name": "tenant_users",
+      "x": 390,
+      "y": 2552,
+      "fields": [
+        {
+          "id": "TIdekZpmecw36SXXW1v_B",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "2b085469-4405-4754-96a8-e6d8f3a4f336",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        }
+      ],
+      "comment": "External reference from the tenant_users module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "WSJW9wPQZpYv8OGoOKob4",
+      "name": "tenants",
+      "x": 680,
+      "y": 2552,
+      "fields": [
+        {
+          "id": "QjhdpnU_DdJkKQUu2c_Sv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "bba3cf31-c573-45f2-b754-916ffdbcd70a",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "shtfACgvXzISDOZzTcWcO",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug = lower(slug)",
+          "comment": ""
+        },
+        {
+          "id": "s9dvJZdqCbceU4wBnfar2",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenants module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "g8xJI5EAqJMqSuCQ1zbdn",
+      "name": "fk_employees_tenant_user_id",
+      "startTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "startFieldId": "qbUniy5VqiQsePsRQc5hs",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "xyiSF5s8S13LvKinSx6Bo",
+      "name": "fk_employee_addresses_employee_id",
+      "startTableId": "UkZss3kk9Qt3y99bqhhoN",
+      "startFieldId": "B0RvrEcR8VucYnXMR98LT",
+      "endTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "endFieldId": "i8_YG5Kzr1GJiXllhcPfZ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "a16d23f9-6e77-4027-bcf6-73c952d21f33",
+      "name": "fk_departments_parent_department_id",
+      "startTableId": "c4c4b294-d266-4a4f-9680-1764ff8f5f7c",
+      "startFieldId": "6b4fd4d1-2b6f-47ac-907e-5c8ccf2fa7c7",
+      "endTableId": "c4c4b294-d266-4a4f-9680-1764ff8f5f7c",
+      "endFieldId": "9ebe01d9-24e4-441f-9ca3-ed358756410d",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "92280633-628a-4281-9f5a-0ab0070a3883",
+      "name": "fk_employees_department_id",
+      "startTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "startFieldId": "735ab26b-8072-41b0-8c52-903ccbe5b4e3",
+      "endTableId": "c4c4b294-d266-4a4f-9680-1764ff8f5f7c",
+      "endFieldId": "9ebe01d9-24e4-441f-9ca3-ed358756410d",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "ca987dcd-3595-44d9-96bf-415afabad5e1",
+      "name": "fk_employees_job_position_id",
+      "startTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "startFieldId": "543fd6ac-dc4b-4b6b-8fb4-c18ad02fcd5d",
+      "endTableId": "a29bad2e-a14b-4de5-88bf-6ab647f22d0a",
+      "endFieldId": "0178a56d-bbe0-4ab2-9170-f7909248f3e1",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "0d226492-e7ed-421b-a2e7-eedc28915e7d",
+      "name": "fk_employees_manager_employee_id",
+      "startTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "startFieldId": "80bd7f79-2e7f-48d9-aada-750b4c89f642",
+      "endTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "endFieldId": "i8_YG5Kzr1GJiXllhcPfZ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000002-0000-4000-8000-000000000002",
+      "name": "fk_employee_employment_versions_employee_id",
+      "startTableId": "b3000000-0000-4000-8000-000000000000",
+      "startFieldId": "b3000004-0000-4000-8000-000000000004",
+      "endTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "endFieldId": "i8_YG5Kzr1GJiXllhcPfZ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000003-0000-4000-8000-000000000003",
+      "name": "fk_employee_employment_versions_department_id",
+      "startTableId": "b3000000-0000-4000-8000-000000000000",
+      "startFieldId": "b3000006-0000-4000-8000-000000000006",
+      "endTableId": "c4c4b294-d266-4a4f-9680-1764ff8f5f7c",
+      "endFieldId": "9ebe01d9-24e4-441f-9ca3-ed358756410d",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000004-0000-4000-8000-000000000004",
+      "name": "fk_employee_employment_versions_job_position_id",
+      "startTableId": "b3000000-0000-4000-8000-000000000000",
+      "startFieldId": "b3000007-0000-4000-8000-000000000007",
+      "endTableId": "a29bad2e-a14b-4de5-88bf-6ab647f22d0a",
+      "endFieldId": "0178a56d-bbe0-4ab2-9170-f7909248f3e1",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000005-0000-4000-8000-000000000005",
+      "name": "fk_employee_employment_versions_manager_employee_id",
+      "startTableId": "b3000000-0000-4000-8000-000000000000",
+      "startFieldId": "b3000008-0000-4000-8000-000000000008",
+      "endTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "endFieldId": "i8_YG5Kzr1GJiXllhcPfZ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000006-0000-4000-8000-000000000006",
+      "name": "fk_employee_employment_versions_recorded_by_tenant_user_id",
+      "startTableId": "b3000000-0000-4000-8000-000000000000",
+      "startFieldId": "b3000014-0000-4000-8000-000000000014",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "c4000007-0000-4000-8000-000000000007",
+      "name": "fk_employees_current_employment_version_id",
+      "startTableId": "KEIeFlGCgN6AoCX4Qaknn",
+      "startFieldId": "e2000001-0000-4000-8000-000000000001",
+      "endTableId": "b3000000-0000-4000-8000-000000000000",
+      "endFieldId": "b3000001-0000-4000-8000-000000000001",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "title": "วิธีอ่านมุมมอง People & HR",
+      "content": "• ตารางสีของโมดูลแสดงคอลัมน์ครบถ้วน\n• ตารางสีเทาเป็น External Reference และแสดงเฉพาะคอลัมน์สำคัญ\n• ซ่อนเส้น tenant_id และ created_by/updated_by ที่ซ้ำ เพื่อให้เห็น Business Relationship ชัดขึ้น\n• Foreign Key ทั้งหมดยังคงอยู่ใน mattersolv-phase0.ddb ซึ่งเป็น Full ER",
+      "x": 30,
+      "y": 25,
+      "color": "#fef3c7",
+      "width": 1160,
+      "height": 178
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "People & HR",
+      "x": 30,
+      "y": 230,
+      "width": 920,
+      "height": 2172,
+      "color": "#dcfce7"
+    },
+    {
+      "id": 1,
+      "name": "External References",
+      "x": 30,
+      "y": 2482,
+      "width": 920,
+      "height": 342,
+      "color": "#f1f5f9"
+    }
+  ]
+}

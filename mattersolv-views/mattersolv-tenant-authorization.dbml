@@ -1,0 +1,288 @@
+Table audit_events [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null, note: 'Internal identity key. Use with occurred_at to order events sharing the same transaction timestamp.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'UUID v7 exposed through APIs and usable to derive an occurred_at range after partitioning.' ]
+	tenant_id bigint [ not null, note: 'Required RLS boundary; composite actor FK must use (tenant_id, actor_tenant_user_id).' ]
+	actor_tenant_user_id bigint [ note: 'Tenant membership that performed the action; NULL means a verified system action only.' ]
+	module text [ not null, note: 'Owning code module from the auditModules registry; callers must not provide this value directly.' ]
+	action text [ not null, note: 'Registered <domain>.<past-tense-verb> action; payload-shape checks live in the audit SQL migration.' ]
+	entity_type text [ not null, note: 'Registered singular entity name matching a table in the diagram.' ]
+	entity_public_id uuid [ note: 'Public UUID of an entity that has public_id; write it together with entity_id when available.' ]
+	entity_id bigint [ note: 'Internal entity key; deliberately not a foreign key so delete events survive source deletion.' ]
+	before_data jsonb [ note: 'Changed fields before the action. NULL means there was no prior state, as for create events.' ]
+	after_data jsonb [ note: 'Changed fields after the action plus granted_permissions. NULL means there is no resulting state.' ]
+	request_id uuid [ note: 'Request-scoped UUID shared by every audit event produced by one HTTP request.' ]
+	ip_address inet [ note: 'Resolved client IP, never the raw X-Forwarded-For chain; NULL only for a true system actor.' ]
+	user_agent text [ note: 'Audit Service truncates this attacker-controlled header to 512 characters before insert.' ]
+	occurred_at timestamptz [ not null, default: `now()`, note: 'Transaction timestamp and future monthly RANGE partition key; use id as the tie-breaker.' ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_audit_events_tenant_id', unique ]
+		(tenant_id, occurred_at, id) [ name: 'idx_audit_tenant_occurred' ]
+		(tenant_id, actor_tenant_user_id, occurred_at) [ name: 'idx_audit_events_actor' ]
+		(tenant_id, module, occurred_at) [ name: 'idx_audit_events_module' ]
+	}
+
+	Note: 'Append-only tenant audit evidence. Runtime roles may SELECT/INSERT only under FORCE RLS; UPDATE/DELETE are forbidden. Partial entity/request indexes and JSONB redaction checks live in the companion SQL migration because drawDB cannot represent them safely.'
+}
+
+Table tenant_addresses [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null ]
+	address_type text [ not null, default: 'registered' ]
+	building varchar(255)
+	road varchar(100)
+	alley varchar(100)
+	subdistrict text
+	district text
+	province text
+	postal_code text
+	country_code varchar(2) [ not null, default: 'TH' ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, address_type) [ name: 'uq_tenant_addresses_type', unique ]
+		(tenant_id, id) [ name: 'uq_tenant_addresses_tenant_id', unique ]
+		(tenant_id) [ name: 'idx_tenant_addresses_tenant' ]
+	}
+
+	Note: 'Structured office addresses owned by a tenant. Phase 0 provisions one registered address.'
+}
+
+Table tenant_groups [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null ]
+	group_id bigint [ not null, unique ]
+	code text [ not null ]
+	display_name text [ not null ]
+	is_system boolean [ not null, default: true ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, code) [ name: 'uq_tenant_groups_tenant_code', unique ]
+		(tenant_id, id) [ name: 'uq_tenant_groups_tenant_id', unique ]
+		(tenant_id) [ name: 'idx_tenant_groups_tenant' ]
+	}
+
+	Note: 'ตารางเชื่อม tenant กับ Django auth_group โดย provisioning จะสร้าง owner, administrator และ member แยกต่อ tenant และ group_id หนึ่งค่าต้องเป็นของ tenant เดียวเท่านั้น'
+}
+
+Table tenant_invitations [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; never trust the request header without membership validation.' ]
+	tenant_user_id bigint [ not null ]
+	tenant_group_id bigint [ not null ]
+	invited_by_tenant_user_id bigint
+	token_hash text [ not null, unique ]
+	status text [ not null, default: 'pending' ]
+	sent_at timestamptz [ not null, default: `now()` ]
+	expires_at timestamptz [ not null ]
+	accepted_at timestamptz
+	revoked_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_user_id) [ name: 'idx_tenant_invitations_membership' ]
+		(tenant_id, status) [ name: 'idx_tenant_invitations_tenant_status' ]
+		(tenant_group_id) [ name: 'idx_tenant_invitations_tenant_group' ]
+		(invited_by_tenant_user_id) [ name: 'idx_tenant_invitations_invited_by' ]
+	}
+
+	Note: 'Single-use, expiring invitation token history for a tenant membership. Membership and inviter references must use composite tenant FKs.'
+}
+
+Table tenant_number_sequences [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null ]
+	sequence_key text [ not null ]
+	prefix varchar(20) [ not null ]
+	next_number bigint [ not null, default: 1 ]
+	padding smallint [ not null, default: 5 ]
+	last_issued_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, sequence_key) [ name: 'uq_tenant_number_sequences_key', unique ]
+		(tenant_id, id) [ name: 'uq_tenant_number_sequences_tenant_id', unique ]
+		(tenant_id) [ name: 'idx_tenant_number_sequences_tenant' ]
+	}
+
+	Note: 'Typed per-tenant counters. Only the backend allocator may mutate next_number.'
+}
+
+Table tenant_profiles [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null ]
+	company_email varchar(254)
+	website text
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id) [ name: 'uq_tenant_profiles_tenant', unique ]
+		(tenant_id, id) [ name: 'uq_tenant_profiles_tenant_id', unique ]
+	}
+
+	Note: 'Typed one-to-one organization profile. Core identity and lifecycle remain on tenants.'
+}
+
+Table tenant_role_assignments [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; never trust the request header without membership validation.' ]
+	tenant_user_id bigint [ not null ]
+	tenant_group_id bigint [ not null ]
+	assigned_by_tenant_user_id bigint
+	assigned_at timestamptz [ not null, default: `now()` ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, tenant_user_id, tenant_group_id) [ name: 'uq_tenant_role_assignments', unique ]
+		(tenant_group_id) [ name: 'idx_tenant_role_assignments_group' ]
+		(tenant_user_id) [ name: 'idx_tenant_role_assignments_membership' ]
+		(assigned_by_tenant_user_id) [ name: 'idx_tenant_role_assignments_assigned_by' ]
+	}
+
+	Note: 'กำหนด tenant_groups ให้ membership ภายใน tenant เดียวกัน ห้ามใช้ auth_user_groups สำหรับสิทธิ์ระดับ tenant และใช้ composite tenant foreign keys ป้องกันการกำหนด role ข้าม tenant'
+}
+
+Table tenant_users [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; never trust the request header without membership validation.' ]
+	user_id bigint
+	invited_email varchar(150) [ not null ]
+	status text [ not null, default: 'active' ]
+	invitation_status text [ not null, default: 'not_invited' ]
+	preferred_language text [ not null, default: 'th' ]
+	invited_by_tenant_user_id bigint
+	invited_at timestamptz
+	last_invitation_at timestamptz
+	accepted_at timestamptz
+	archived_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, status) [ name: 'idx_tenant_users_tenant_status' ]
+		(user_id) [ name: 'idx_tenant_users_user' ]
+		(invited_by_tenant_user_id) [ name: 'idx_tenant_users_invited_by' ]
+		(tenant_id, user_id) [ name: 'uq_tenant_users_tenant_user', unique ]
+		(tenant_id, invited_email) [ name: 'uq_tenant_users_tenant_email', unique ]
+		(tenant_id, id) [ name: 'uq_tenant_users_tenant_id', unique ]
+	}
+
+	Note: 'Tenant membership. Supports pending invitations before a User exists. Unique active linkage: (tenant_id,user_id) WHERE user_id IS NOT NULL; unique pending email per tenant uses lower(invited_email).'
+}
+
+Table tenants [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	slug text [ not null, unique ]
+	name text [ not null ]
+	legal_name text
+	tax_id text
+	country_code varchar(2) [ not null, default: 'TH' ]
+	default_language text [ not null, default: 'th' ]
+	timezone text [ not null, default: 'Asia/Bangkok' ]
+	status text [ not null, default: 'active' ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	archived_at timestamptz [ note: 'ต้องมีเวลาเมื่อ status เป็น archived และต้องเป็น NULL สำหรับสถานะอื่น' ]
+
+	indexes {
+		(status) [ name: 'idx_tenants_status' ]
+	}
+
+	Note: 'ขอบเขต Workspace ของสำนักงานตามแนวคิด Odoo res.company การหยุดใช้งานให้เปลี่ยน status เป็น archived; การลบทำได้เฉพาะ tenant ที่ไม่มีข้อมูลอ้างอิง'
+}
+
+Table auth_user [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null ]
+	email varchar(254) [ not null ]
+
+	Note: 'External reference from the auth_user module. Open that module view for all columns.'
+}
+
+Table plans [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	name text [ not null ]
+
+	Note: 'External reference from the plans module. Open that module view for all columns.'
+}
+
+Ref fk_tenant_users_tenant_id {
+	tenant_users.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_users_user_id {
+	tenant_users.user_id > auth_user.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_users_invited_by_tenant_user_id {
+	tenant_users.invited_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_tenant_role_assignments_tenant_id {
+	tenant_role_assignments.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_role_assignments_tenant_user_id {
+	tenant_role_assignments.tenant_user_id > tenant_users.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_tenant_role_assignments_tenant_group_id {
+	tenant_role_assignments.tenant_group_id > tenant_groups.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_role_assignments_assigned_by_tenant_user_id {
+	tenant_role_assignments.assigned_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_tenant_invitations_tenant_id {
+	tenant_invitations.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_invitations_tenant_user_id {
+	tenant_invitations.tenant_user_id > tenant_users.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_tenant_invitations_tenant_group_id {
+	tenant_invitations.tenant_group_id > tenant_groups.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_invitations_invited_by_tenant_user_id {
+	tenant_invitations.invited_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_tenant_groups_tenant_id {
+	tenant_groups.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_profiles_tenant_id {
+	tenant_profiles.tenant_id < tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_addresses_tenant_id {
+	tenant_addresses.tenant_id < tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_tenant_number_sequences_tenant_id {
+	tenant_number_sequences.tenant_id < tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_audit_events_tenant_id {
+	audit_events.tenant_id > tenants.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_audit_events_actor_tenant_user_id {
+	audit_events.actor_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}

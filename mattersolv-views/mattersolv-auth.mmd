@@ -1,0 +1,84 @@
+erDiagram
+	tenant_users }o--|| auth_user : references
+	auth_group_permissions }o--|| auth_group : references
+	auth_group_permissions }o--|| auth_permission : references
+	auth_permission }o--|| django_content_type : references
+	user_profiles }o--|| auth_user : references
+	auth_user_groups }o--|| auth_user : references
+	auth_user_groups }o--|| auth_group : references
+	auth_user_user_permissions }o--|| auth_user : references
+	auth_user_user_permissions }o--|| auth_permission : references
+
+	auth_group {
+		BIGINT id
+		VARCHAR(150) name
+	}
+
+	auth_group_permissions {
+		BIGINT id
+		BIGINT group_id
+		BIGINT permission_id
+	}
+
+	auth_permission {
+		BIGINT id
+		VARCHAR(255) name
+		BIGINT content_type_id
+		VARCHAR(100) codename
+	}
+
+	auth_user {
+		BIGINT id
+		VARCHAR(128) password
+		TIMESTAMPTZ last_login
+		BOOLEAN is_superuser
+		VARCHAR(150) username
+		VARCHAR(150) first_name
+		VARCHAR(150) last_name
+		VARCHAR(254) email
+		BOOLEAN is_staff
+		BOOLEAN is_active
+		TIMESTAMPTZ date_joined
+	}
+
+	auth_user_groups {
+		BIGINT id
+		BIGINT user_id
+		BIGINT group_id
+	}
+
+	auth_user_user_permissions {
+		BIGINT id
+		BIGINT user_id
+		BIGINT permission_id
+	}
+
+	django_content_type {
+		BIGINT id
+		VARCHAR(100) app_label
+		VARCHAR(100) model
+	}
+
+	user_profiles {
+		BIGINT id
+		UUID public_id
+		BIGINT user_id
+		TEXT display_name
+		TEXT phone
+		TIMESTAMPTZ email_verified_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+		BIGINT user_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

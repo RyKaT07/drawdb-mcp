@@ -1,0 +1,1952 @@
+{
+  "title": "MatterSolv — Plans & Billing",
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "ZTFkIHA3fRZlzm4WoBrc6",
+      "name": "checkout_sessions",
+      "x": 100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "mL-ZCB9Vt7Rawlcjm9Ay8",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "0f6ca229-6e80-4d91-ad97-7312a913ed0f",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "i3-HonA0NIlrXcf-R-NNv",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MGITNbFaBnBEJh96irx4I",
+          "name": "buyer_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MnQvd0sfnrg1q4-pyoins",
+          "name": "plan_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "sdrTAC32Sx4SHex5I-k-Z",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "email = lower(btrim(email)) AND char_length(email) <= 150",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "m_5nhnZpRXZznf6cGV-Sv",
+          "name": "firm_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "37GYpHwqFuKEGO4RZav_A",
+          "name": "billing_period",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "billing_period IN ('monthly','annual','custom')",
+          "comment": ""
+        },
+        {
+          "id": "OVMGvbQSYnIT4C66Pd_Aj",
+          "name": "user_quantity",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "user_quantity > 0",
+          "comment": ""
+        },
+        {
+          "id": "fe-iCFt0J_VkyWIbcEFIj",
+          "name": "subtotal",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "subtotal >= 0",
+          "comment": ""
+        },
+        {
+          "id": "jdKrkFkmzjnEkJy5ZjgUu",
+          "name": "discount",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "discount >= 0",
+          "comment": ""
+        },
+        {
+          "id": "CWRs50tYLIkYtQ0axzDnd",
+          "name": "tax",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "tax >= 0",
+          "comment": ""
+        },
+        {
+          "id": "yV3sqzOvTWe8ETTD68z4t",
+          "name": "total",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "total >= 0",
+          "comment": ""
+        },
+        {
+          "id": "oIZPSVZWAKNKshhrAlO0n",
+          "name": "currency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "THB",
+          "check": "char_length(currency) = 3",
+          "comment": "",
+          "size": 3
+        },
+        {
+          "id": "WjPEYOtMBWElkoGBu9PL2",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','processing','completed','failed','expired')",
+          "comment": ""
+        },
+        {
+          "id": "87VAsPc58FrFkfxaDPSvo",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qbG7IR_DaJkq0C19vJFrL",
+          "name": "completed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Mn7KlQzux6kz_h64HhxFR",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "oltF-XFm1zPLR3ybodDTV",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Pre-provisioning server-authoritative checkout state. tenant_id is nullable until commercial confirmation.",
+      "indices": [
+        {
+          "name": "idx_checkout_sessions_email_status",
+          "fields": [
+            "email",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_checkout_sessions_tenant",
+          "fields": [
+            "tenant_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_checkout_sessions_plan",
+          "fields": [
+            "plan_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_checkout_sessions_buyer",
+          "fields": [
+            "buyer_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_checkout_sessions_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#dc2626"
+    },
+    {
+      "id": "7b3pe-p8Ilugb1UL4s4SS",
+      "name": "features",
+      "x": 390,
+      "y": 300,
+      "fields": [
+        {
+          "id": "Kbk-2v0m3aspS9O_I714p",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "88803ff1-1958-4205-bb91-2898d2c1c8cb",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "LLGm1OxESAxCo0uCScQyy",
+          "name": "code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "code = lower(code)",
+          "comment": ""
+        },
+        {
+          "id": "8wDJHjgSL8X-oYeM_6Zrf",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "dx9Xl3ZjKsBDklw1TNjgT",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qCZF7IoBtSaXWm8lnfHt9",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "oyMaEMWffYIPM88DIXMcK",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "gdbshClhYrbHKHa60yiEs",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Stable feature catalog used to derive frontend feature flags.",
+      "indices": [],
+      "color": "#d97706"
+    },
+    {
+      "id": "goyA8YJDykf9-puU7-Ixi",
+      "name": "payment_events",
+      "x": 680,
+      "y": 300,
+      "fields": [
+        {
+          "id": "AiZsob1DCbRXkN9k7xbDA",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "8d4705b7-ede3-4577-9882-8a3d53b64a2c",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "Zolm6z2MELcG2lClhqDut",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "mOAgrodAOKUz8eNDKoy1F",
+          "name": "payment_transaction_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "_8Z_iv5hgMWL1wuCtbbqY",
+          "name": "provider",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "y7GV1LvxYOmgdEsSKgkb7",
+          "name": "external_event_id",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "vBH2yM7lCdhtIa6NK9fNt",
+          "name": "event_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bBYCFyHWSkACE24GR-82f",
+          "name": "payload",
+          "type": "JSONB",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "{}",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "w5jm0rwUac64Jjs_FPek4",
+          "name": "payload_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QwznzULMjsZPt6ID6W26O",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "received",
+          "check": "status IN ('received','processing','processed','failed')",
+          "comment": ""
+        },
+        {
+          "id": "bD8vyWHL2zqFbLXkpoFMZ",
+          "name": "received_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "uJsfIG1qSFKEVum5CTnvO",
+          "name": "processed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KQgNNnQYRDA0IZW3ExSZx",
+          "name": "error_message",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "G3UhmVJo1JR1mmaRaWw-9",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "0OER8Fh-zOSZx0ecGTiIX",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Idempotent webhook inbox. external_event_id is unique per provider; payload excludes payment credentials. Once tenant_id is assigned, payment transaction references must use a composite tenant FK.",
+      "indices": [
+        {
+          "name": "uq_payment_provider_event",
+          "fields": [
+            "provider",
+            "external_event_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_payment_events_transaction",
+          "fields": [
+            "payment_transaction_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_payment_events_status",
+          "fields": [
+            "status",
+            "received_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_payment_events_tenant",
+          "fields": [
+            "tenant_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#dc2626"
+    },
+    {
+      "id": "3As5_f3yTyFBnvyNFqMeX",
+      "name": "payment_transactions",
+      "x": 970,
+      "y": 300,
+      "fields": [
+        {
+          "id": "JHMQGYnSKfT4D97_g0Q-2",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "15035c02-7c21-4dbb-ad7c-8b7f5842ae01",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "iAx-1dMSQ4l-oM15cnKJJ",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "mYMzyIwswax7OclozIbhN",
+          "name": "checkout_session_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "dSEfx6TSxSQdv8JQZO8p8",
+          "name": "subscription_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "X8uy9Q49wp9rxdaF1s5NR",
+          "name": "provider",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "tdtEeH_Dl6gm66w9xHyok",
+          "name": "external_transaction_id",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4iTJWrQ4wltEjogTBtfUd",
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ibF-uzhweO_50Q7UX6kqf",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','requires_action','succeeded','failed','canceled','refunded')",
+          "comment": ""
+        },
+        {
+          "id": "QEJueOG-aazTkNpnIVYbt",
+          "name": "amount",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "amount >= 0",
+          "comment": ""
+        },
+        {
+          "id": "dZf8f4M1anvuftkhomEbn",
+          "name": "currency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "THB",
+          "check": "char_length(currency) = 3",
+          "comment": "",
+          "size": 3
+        },
+        {
+          "id": "Eg8-FO_1LixjSQoesNVDZ",
+          "name": "failure_code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "T8ESjuEgTYwoW350UoF6a",
+          "name": "failure_message",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ABPvM-0IES1SPruHsobok",
+          "name": "succeeded_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MsNjEef8tZNMdnXaKoFg3",
+          "name": "failed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "rzVxidcLEirpsToS5-qas",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qQJejuCrPA-2jO05xGKpu",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Provider-agnostic payment attempts. Never stores raw card or bank credentials. Once tenant_id is assigned, checkout/subscription references must use composite tenant FKs.",
+      "indices": [
+        {
+          "name": "idx_payment_transactions_checkout",
+          "fields": [
+            "checkout_session_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_payment_transactions_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_payment_provider_transaction",
+          "fields": [
+            "provider",
+            "external_transaction_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_payment_transactions_subscription",
+          "fields": [
+            "subscription_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_payment_transactions_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#dc2626"
+    },
+    {
+      "id": "uZ0lDxPc-e8SFXAmfz_XS",
+      "name": "pending_trial_applications",
+      "x": 100,
+      "y": 1122,
+      "fields": [
+        {
+          "id": "jo_2LtyZL0dvqfBw-nJQ3",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "6c77aeb3-6893-4e46-8c63-80ae7c5ae78c",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "ZUquPAqsFXxkZljZB9mZX",
+          "name": "plan_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "aUpGLp-Ity2RMBfBgzBbh",
+          "name": "resulting_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DImHXT8LhJTU7E5Gf6s3v",
+          "name": "resulting_tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bXhhgy-ThaP-MSxEBzOXL",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "email = lower(btrim(email)) AND char_length(email) <= 150",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "5KIVvSNzsBxfCKnp4KB38",
+          "name": "applicant_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "pylwOgTmnikVqX0keaQN2",
+          "name": "firm_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "m_zyeT1UqWCUD4XUejXkh",
+          "name": "phone",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 16
+        },
+        {
+          "id": "DbfNM6r1N7Jlb7ixJrr2c",
+          "name": "company_size",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Lm0E95fJFyAxISI1hNT9P",
+          "name": "verification_token_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "r8BIy0hYSMMP90JLa56Pf",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','verified','provisioned','expired','revoked')",
+          "comment": ""
+        },
+        {
+          "id": "uGLZo3EbWppwFHvPwHbtW",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "R1Zo1JtUvgK-ibIND8oK1",
+          "name": "verified_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fPfOSysmaB91ndwbP6JCX",
+          "name": "provisioned_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "LeUIHgn4nkbTXlP7RazCP",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "GQDl9ppMCLAzYlxuUJkVS",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Untrusted trial applicant before verification; does not grant access or create an active tenant.",
+      "indices": [
+        {
+          "name": "idx_trial_applications_email_status",
+          "fields": [
+            "email",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_trial_applications_plan",
+          "fields": [
+            "plan_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_trial_applications_user",
+          "fields": [
+            "resulting_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_trial_applications_tenant",
+          "fields": [
+            "resulting_tenant_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#dc2626"
+    },
+    {
+      "id": "grF78_Otky29KzyP2i6yT",
+      "name": "plan_entitlements",
+      "x": 390,
+      "y": 1122,
+      "fields": [
+        {
+          "id": "K_wEJ-iumMQKLahD03qXS",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "iMTZH79ALOOb9FMqSSt1l",
+          "name": "plan_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DR2_NTyocrPG1cjNtK4mA",
+          "name": "feature_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "k0Yz6-N3TTBGQeDxOqNQ-",
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "1dbOqv1o_UA4g3RB5XXEV",
+          "name": "limit_value",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "limit_value IS NULL OR limit_value >= 0",
+          "comment": ""
+        },
+        {
+          "id": "n3mVYTuB-xV-7m_LwRDCF",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fXnXv4pyW8U9yDEHPps6i",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Default feature access and optional numeric limit for a plan.",
+      "indices": [
+        {
+          "name": "uq_plan_entitlements",
+          "fields": [
+            "plan_id",
+            "feature_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_plan_entitlements_feature",
+          "fields": [
+            "feature_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#d97706"
+    },
+    {
+      "id": "Us0DC4MO3qclyTyW3USMA",
+      "name": "plans",
+      "x": 680,
+      "y": 1122,
+      "fields": [
+        {
+          "id": "pn9QvZXKXUca2Fr4JzyIQ",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "04af8cdf-12a7-4070-ab70-a53daac654a5",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "kT8AHhPcAgMcV4mJwqy9o",
+          "name": "code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "code = lower(code)",
+          "comment": ""
+        },
+        {
+          "id": "M6Vtg30WaYNm3Z-ZSIJxv",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ol-D9BVIr829eXQhNNkkh",
+          "name": "monthly_price",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "monthly_price >= 0",
+          "comment": ""
+        },
+        {
+          "id": "KoXF5ubDS7GZHnAilDOI6",
+          "name": "annual_price",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "annual_price >= 0",
+          "comment": ""
+        },
+        {
+          "id": "z1LBobcICwqABonrzAoqY",
+          "name": "currency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "THB",
+          "check": "char_length(currency) = 3",
+          "comment": "",
+          "size": 3
+        },
+        {
+          "id": "VjmFmY6v54UVawZ58ioNr",
+          "name": "default_user_limit",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "default_user_limit IS NULL OR default_user_limit > 0",
+          "comment": ""
+        },
+        {
+          "id": "oLcDFwVpOCuhYsWA_fYts",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Scyd1LybqYIChtwoKQpyJ",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "JDQ3sU7oNQuJ37P9tTeaX",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Commercial plan catalog. Prices are server-authoritative and never accepted from query strings.",
+      "indices": [],
+      "color": "#d97706"
+    },
+    {
+      "id": "WDpL8F6FMTcmU2Rv6d2Kt",
+      "name": "subscriptions",
+      "x": 970,
+      "y": 1122,
+      "fields": [
+        {
+          "id": "hwKpehON_LvWP6DDgCxWM",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "d535d8b3-75c3-4b32-99a2-e5f3168446ac",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "6P_BTBUmG3MtPUthubrnm",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "gHL792kEaxmltkTsbuSi9",
+          "name": "plan_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "t0WctXlDe_aE0obgc0bGF",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','trialing','active','past_due','suspended','expired','canceled')",
+          "comment": ""
+        },
+        {
+          "id": "N3QGC1Nlgagi-faUqcCmp",
+          "name": "billing_period",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "billing_period IN ('monthly','annual','custom')",
+          "comment": ""
+        },
+        {
+          "id": "RXsviSTX7vxevJok5lAUV",
+          "name": "licensed_user_limit",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "licensed_user_limit > 0",
+          "comment": ""
+        },
+        {
+          "id": "ky0FqSVgSdzhFM9Bxc1gf",
+          "name": "currency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "THB",
+          "check": "char_length(currency) = 3",
+          "comment": "",
+          "size": 3
+        },
+        {
+          "id": "pDj3jMcG7Nru8F7QzFOl0",
+          "name": "unit_amount",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "unit_amount >= 0",
+          "comment": ""
+        },
+        {
+          "id": "ZR8VhVHFbOnmiLgaAhmkw",
+          "name": "trial_starts_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "kdOTNOrpjl3evPFx0S18u",
+          "name": "trial_ends_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "EafUvgeSWbdprblVQm8yd",
+          "name": "current_period_starts_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "TKPU8ueNVH2FwGckDseBV",
+          "name": "current_period_ends_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ievr_gm_VtvLz89F02auj",
+          "name": "cancel_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "V4AoBRGLuo6nVC4elypzI",
+          "name": "canceled_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "EW2kLaSNMUTS5FYDatNMS",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "AjZpxo9QwVDvfJUcvVoux",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Tenant subscription lifecycle and licensed user quantity. At most one current subscription per tenant is enforced by a partial unique index.",
+      "indices": [
+        {
+          "name": "idx_subscriptions_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_subscriptions_plan",
+          "fields": [
+            "plan_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uq_subscriptions_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#d97706"
+    },
+    {
+      "id": "4xaCJu1H8Izes9NjG3L_f",
+      "name": "tenant_entitlement_overrides",
+      "x": 100,
+      "y": 1872,
+      "fields": [
+        {
+          "id": "P0haLhcLSx5nTZKYGVoPF",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "1ljN3Rkz0X_YQkKGJz7qM",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; never trust the request header without membership validation."
+        },
+        {
+          "id": "uw-zLzrrisk_WkJWrc8cY",
+          "name": "feature_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hYg0SpYbDWVMvBYXmcUbU",
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hWIKc3DcDdlO1iC7q-z3N",
+          "name": "limit_value",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "limit_value IS NULL OR limit_value >= 0",
+          "comment": ""
+        },
+        {
+          "id": "dc58eFmZRJ_ATtz-1XIDE",
+          "name": "reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "6DKCFbtg4L0Iel6n_Q6qG",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lL_zkJ-omr_KmUUFUUT-F",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "WdH-HgjWv2o856XlN8Lwb",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Tenant-specific feature override layered over plan_entitlements.",
+      "indices": [
+        {
+          "name": "uq_tenant_feature_override",
+          "fields": [
+            "tenant_id",
+            "feature_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_entitlement_overrides_feature",
+          "fields": [
+            "feature_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#d97706"
+    },
+    {
+      "id": "WSJW9wPQZpYv8OGoOKob4",
+      "name": "tenants",
+      "x": 100,
+      "y": 2474,
+      "fields": [
+        {
+          "id": "QjhdpnU_DdJkKQUu2c_Sv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "bba3cf31-c573-45f2-b754-916ffdbcd70a",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "shtfACgvXzISDOZzTcWcO",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug = lower(slug)",
+          "comment": ""
+        },
+        {
+          "id": "s9dvJZdqCbceU4wBnfar2",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenants module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "o2AKX8Bfdu-m7dXyBFk4D",
+      "name": "fk_plan_entitlements_plan_id",
+      "startTableId": "grF78_Otky29KzyP2i6yT",
+      "startFieldId": "iMTZH79ALOOb9FMqSSt1l",
+      "endTableId": "Us0DC4MO3qclyTyW3USMA",
+      "endFieldId": "pn9QvZXKXUca2Fr4JzyIQ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "zFCwqHYCX0ZOxXsIPht9-",
+      "name": "fk_plan_entitlements_feature_id",
+      "startTableId": "grF78_Otky29KzyP2i6yT",
+      "startFieldId": "DR2_NTyocrPG1cjNtK4mA",
+      "endTableId": "7b3pe-p8Ilugb1UL4s4SS",
+      "endFieldId": "Kbk-2v0m3aspS9O_I714p",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "ZNG9OIPwXEAEkohgXGf54",
+      "name": "fk_subscriptions_plan_id",
+      "startTableId": "WDpL8F6FMTcmU2Rv6d2Kt",
+      "startFieldId": "gHL792kEaxmltkTsbuSi9",
+      "endTableId": "Us0DC4MO3qclyTyW3USMA",
+      "endFieldId": "pn9QvZXKXUca2Fr4JzyIQ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "kHi2CuMYgnsZaRnHMwqCq",
+      "name": "fk_tenant_entitlement_overrides_feature_id",
+      "startTableId": "4xaCJu1H8Izes9NjG3L_f",
+      "startFieldId": "uw-zLzrrisk_WkJWrc8cY",
+      "endTableId": "7b3pe-p8Ilugb1UL4s4SS",
+      "endFieldId": "Kbk-2v0m3aspS9O_I714p",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "XvtV5KgXFivg4bpDzrYlJ",
+      "name": "fk_checkout_sessions_plan_id",
+      "startTableId": "ZTFkIHA3fRZlzm4WoBrc6",
+      "startFieldId": "MnQvd0sfnrg1q4-pyoins",
+      "endTableId": "Us0DC4MO3qclyTyW3USMA",
+      "endFieldId": "pn9QvZXKXUca2Fr4JzyIQ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "zDL7ENXtWBWYeRnVvMws-",
+      "name": "fk_pending_trial_applications_plan_id",
+      "startTableId": "uZ0lDxPc-e8SFXAmfz_XS",
+      "startFieldId": "ZUquPAqsFXxkZljZB9mZX",
+      "endTableId": "Us0DC4MO3qclyTyW3USMA",
+      "endFieldId": "pn9QvZXKXUca2Fr4JzyIQ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "i09F6g2y-tYXHhnX-ryrw",
+      "name": "fk_pending_trial_applications_resulting_tenant_id",
+      "startTableId": "uZ0lDxPc-e8SFXAmfz_XS",
+      "startFieldId": "DImHXT8LhJTU7E5Gf6s3v",
+      "endTableId": "WSJW9wPQZpYv8OGoOKob4",
+      "endFieldId": "QjhdpnU_DdJkKQUu2c_Sv",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "4Naf5oQURCoiz6m17gA62",
+      "name": "fk_payment_transactions_checkout_session_id",
+      "startTableId": "3As5_f3yTyFBnvyNFqMeX",
+      "startFieldId": "mYMzyIwswax7OclozIbhN",
+      "endTableId": "ZTFkIHA3fRZlzm4WoBrc6",
+      "endFieldId": "mL-ZCB9Vt7Rawlcjm9Ay8",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "2RW_CUbGJIbKrR60dme2D",
+      "name": "fk_payment_transactions_subscription_id",
+      "startTableId": "3As5_f3yTyFBnvyNFqMeX",
+      "startFieldId": "dSEfx6TSxSQdv8JQZO8p8",
+      "endTableId": "WDpL8F6FMTcmU2Rv6d2Kt",
+      "endFieldId": "hwKpehON_LvWP6DDgCxWM",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "0pnnaReyGH6R6UNZL_bt_",
+      "name": "fk_payment_events_payment_transaction_id",
+      "startTableId": "goyA8YJDykf9-puU7-Ixi",
+      "startFieldId": "mOAgrodAOKUz8eNDKoy1F",
+      "endTableId": "3As5_f3yTyFBnvyNFqMeX",
+      "endFieldId": "JHMQGYnSKfT4D97_g0Q-2",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "title": "วิธีอ่านมุมมอง Plans & Billing",
+      "content": "• ตารางสีของโมดูลแสดงคอลัมน์ครบถ้วน\n• ตารางสีเทาเป็น External Reference และแสดงเฉพาะคอลัมน์สำคัญ\n• ซ่อนเส้น tenant_id และ created_by/updated_by ที่ซ้ำ เพื่อให้เห็น Business Relationship ชัดขึ้น\n• Foreign Key ทั้งหมดยังคงอยู่ใน mattersolv-phase0.ddb ซึ่งเป็น Full ER",
+      "x": 30,
+      "y": 25,
+      "color": "#fef3c7",
+      "width": 1160,
+      "height": 178
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Plans & Billing",
+      "x": 30,
+      "y": 230,
+      "width": 1210,
+      "height": 2094,
+      "color": "#ffedd5"
+    },
+    {
+      "id": 1,
+      "name": "External References",
+      "x": 30,
+      "y": 2404,
+      "width": 340,
+      "height": 342,
+      "color": "#f1f5f9"
+    }
+  ]
+}

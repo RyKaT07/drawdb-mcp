@@ -1,0 +1,227 @@
+Table calendar_availability_rules [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	tenant_user_id bigint [ not null ]
+	weekday smallint [ not null ]
+	starts_at time [ not null ]
+	ends_at time [ not null ]
+	timezone text [ not null ]
+	effective_from date [ not null ]
+	effective_to date
+	is_active boolean [ not null, default: true ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, tenant_user_id, weekday, starts_at, effective_from) [ name: 'uq_calendar_availability_rules_slot', unique ]
+		(tenant_id, id) [ name: 'uq_calendar_availability_rules_tenant_id', unique ]
+		(tenant_id, tenant_user_id, is_active) [ name: 'idx_calendar_availability_rules_member' ]
+	}
+
+	Note: 'Recurring working availability for a tenant member. Leave and one-off exceptions remain owned by their source modules.'
+}
+
+Table calendar_event_attachments [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	calendar_event_id bigint [ not null ]
+	file_name text [ not null ]
+	storage_object_key text [ not null, unique ]
+	content_type varchar(255) [ not null ]
+	size_bytes bigint [ not null ]
+	uploaded_by_tenant_user_id bigint
+	created_at timestamptz [ not null, default: `now()` ]
+	document_id bigint [ note: 'Optional managed Document; raw Cloud Storage metadata remains for direct attachments.' ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_calendar_event_attachments_tenant_id', unique ]
+		(tenant_id, calendar_event_id) [ name: 'idx_calendar_event_attachments_tenant_event' ]
+	}
+
+	Note: 'Cloud Storage object metadata attached directly to a Calendar-owned event.'
+}
+
+Table calendar_event_participants [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	calendar_event_id bigint [ not null ]
+	tenant_user_id bigint [ not null ]
+	is_organizer boolean [ not null, default: false ]
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(calendar_event_id, tenant_user_id) [ name: 'uq_calendar_event_participants_member', unique ]
+		(tenant_id, id) [ name: 'uq_calendar_event_participants_tenant_id', unique ]
+		(tenant_id, tenant_user_id, calendar_event_id) [ name: 'idx_calendar_event_participants_member' ]
+	}
+
+	Note: 'Internal team members whose calendars should show the event and participate in conflict checks.'
+}
+
+Table calendar_event_reminders [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	calendar_event_id bigint [ not null ]
+	channel text [ not null ]
+	minutes_before integer [ not null ]
+	is_enabled boolean [ not null, default: true ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(calendar_event_id, channel, minutes_before) [ name: 'uq_calendar_event_reminders_schedule', unique ]
+		(tenant_id, id) [ name: 'uq_calendar_event_reminders_tenant_id', unique ]
+		(tenant_id, calendar_event_id) [ name: 'idx_calendar_event_reminders_tenant_event' ]
+	}
+
+	Note: 'Reminder schedule. Delivery attempts belong in a separate notification-delivery event stream.'
+}
+
+Table calendar_events [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	owner_tenant_user_id bigint [ not null, note: 'Owner of the personal calendar entry.' ]
+	created_by_tenant_user_id bigint [ note: 'Nullable only for system-created entries; provenance is preserved in audit_events.' ]
+	client_id bigint [ note: 'Optional linked client.' ]
+	matter_id bigint [ note: 'Optional linked Matter; composite tenant FK required in migration.' ]
+	title text [ not null ]
+	event_type text [ not null, note: 'Open vocabulary such as meeting, court_hearing, document_filing, or focus_time.' ]
+	description text
+	location text
+	starts_at timestamptz [ not null ]
+	ends_at timestamptz [ not null ]
+	timezone text [ not null, note: 'IANA timezone used to expand recurring events without shifting local wall-clock time.' ]
+	is_all_day boolean [ not null, default: false ]
+	is_private boolean [ not null, default: false ]
+	busy_status text [ not null, default: 'busy', note: 'Only busy events participate in overlap warnings; overlaps are not rejected by a database constraint.' ]
+	status text [ not null, default: 'scheduled' ]
+	cancelled_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_calendar_events_tenant_id', unique ]
+		(tenant_id, starts_at, ends_at) [ name: 'idx_calendar_events_tenant_range' ]
+		(tenant_id, owner_tenant_user_id, starts_at) [ name: 'idx_calendar_events_owner_range' ]
+		(tenant_id, status) [ name: 'idx_calendar_events_tenant_status' ]
+		(tenant_id, client_id) [ name: 'idx_calendar_events_tenant_client' ]
+		(tenant_id, matter_id) [ name: 'idx_calendar_events_tenant_matter' ]
+	}
+
+	Note: 'Appointments owned by Calendar. Task due dates and Matter milestones are projected read-only by the service and are not copied into this table.'
+}
+
+Table calendar_recurrence_rules [headercolor: #0891b2] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary; resolve it from an active server-side membership.' ]
+	calendar_event_id bigint [ not null, unique ]
+	frequency text [ not null ]
+	interval smallint [ not null, default: 1 ]
+	by_weekdays "smallint[]" [ not null, default: {}, note: 'ISO weekday numbers 1..7; used for weekly recurrence.' ]
+	day_of_month smallint
+	end_type text [ not null, default: 'never' ]
+	ends_on date
+	occurrence_count integer
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_calendar_recurrence_rules_tenant_id', unique ]
+	}
+
+	Note: 'One recurrence rule per event series. The current requirement edits the whole series, so occurrences are expanded rather than stored as editable child events.'
+}
+
+Table clients [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	client_number text [ not null ]
+	email varchar(254)
+
+	Note: 'External reference from the clients module. Open that module view for all columns.'
+}
+
+Table documents [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	document_number text [ note: 'Nullable until the per-tenant numbering policy in DEV-147/170 is approved.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the documents module. Open that module view for all columns.'
+}
+
+Table matters [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	matter_number text [ not null, note: 'Allocated atomically from tenant_number_sequences where sequence_key = ''matter''.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the matters module. Open that module view for all columns.'
+}
+
+Table tenant_users [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+
+	Note: 'External reference from the tenant_users module. Open that module view for all columns.'
+}
+
+Table tenants [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	slug text [ not null, unique ]
+	name text [ not null ]
+
+	Note: 'External reference from the tenants module. Open that module view for all columns.'
+}
+
+Ref fk_calendar_events_owner_tenant_user_id {
+	calendar_events.owner_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_events_created_by_tenant_user_id {
+	calendar_events.created_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_calendar_events_client_id {
+	calendar_events.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_event_participants_calendar_event_id {
+	calendar_event_participants.calendar_event_id > calendar_events.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_calendar_event_participants_tenant_user_id {
+	calendar_event_participants.tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_event_reminders_calendar_event_id {
+	calendar_event_reminders.calendar_event_id > calendar_events.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_calendar_recurrence_rules_calendar_event_id {
+	calendar_recurrence_rules.calendar_event_id - calendar_events.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_calendar_event_attachments_calendar_event_id {
+	calendar_event_attachments.calendar_event_id > calendar_events.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_calendar_event_attachments_uploaded_by_tenant_user_id {
+	calendar_event_attachments.uploaded_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_calendar_availability_rules_tenant_user_id {
+	calendar_availability_rules.tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_events_matter_id {
+	calendar_events.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_calendar_event_attachments_document_id {
+	calendar_event_attachments.document_id > documents.id [ delete: restrict, update: no action ]
+}

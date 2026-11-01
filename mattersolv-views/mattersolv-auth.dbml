@@ -1,0 +1,161 @@
+Table auth_group [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null ]
+	name varchar(150) [ not null, unique ]
+
+	Note: 'ตาราง authentication ที่ Django framework เป็นเจ้าของและสร้างด้วย Django migrations โดย MatterSolv สร้าง group แยกตาม role ของแต่ละ tenant และตั้งชื่อภายในเป็น <tenant_uuid>:<role_code>'
+}
+
+Table auth_group_permissions [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null ]
+	group_id bigint [ not null ]
+	permission_id bigint [ not null ]
+
+	indexes {
+		(group_id, permission_id) [ name: 'uq_auth_group_permissions_group_permission', unique ]
+		(permission_id) [ name: 'idx_auth_group_permissions_permission' ]
+	}
+
+	Note: 'ตาราง many-to-many ระหว่าง auth_group กับ auth_permission ที่ Django framework เป็นเจ้าของและสร้างด้วย Django migrations'
+}
+
+Table auth_permission [headercolor: #7c3aed] {
+	id bigint [ pk, increment, not null ]
+	name varchar(255) [ not null ]
+	content_type_id bigint [ not null ]
+	codename varchar(100) [ not null ]
+
+	indexes {
+		(content_type_id, codename) [ name: 'uq_auth_permission_content_type_codename', unique ]
+		(content_type_id) [ name: 'idx_auth_permission_content_type' ]
+	}
+
+	Note: 'บัญชี permission ที่ Django framework เป็นเจ้าของ สร้างจาก model permissions และ Meta.permissions ด้วย Django migrations'
+}
+
+Table auth_user [headercolor: #2563eb] {
+	id bigint [ pk, increment, not null ]
+	password varchar(128) [ not null ]
+	last_login timestamptz
+	is_superuser boolean [ not null, default: false ]
+	username varchar(150) [ not null, unique ]
+	first_name varchar(150) [ not null ]
+	last_name varchar(150) [ not null ]
+	email varchar(254) [ not null ]
+	is_staff boolean [ not null, default: false ]
+	is_active boolean [ not null, default: true ]
+	date_joined timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(is_active) [ name: 'idx_auth_user_is_active' ]
+	}
+
+	Note: 'ตาราง authentication ที่ Django framework เป็นเจ้าของ สร้างและดูแลด้วย Django migrations โดยแสดงใน diagram เพื่อเป็นปลายทางของ foreign key เท่านั้น'
+}
+
+Table auth_user_groups [headercolor: #334155] {
+	id bigint [ pk, increment, not null ]
+	user_id bigint [ not null ]
+	group_id bigint [ not null ]
+
+	indexes {
+		(user_id, group_id) [ name: 'uq_auth_user_groups_user_group', unique ]
+		(group_id) [ name: 'idx_auth_user_groups_group' ]
+	}
+
+	Note: 'ตาราง user-group ระดับ global ที่ Django framework เป็นเจ้าของ สงวนไว้สำหรับ group ระดับระบบและห้ามกำหนด role ระดับ tenant ที่นี่'
+}
+
+Table auth_user_user_permissions [headercolor: #334155] {
+	id bigint [ pk, increment, not null ]
+	user_id bigint [ not null ]
+	permission_id bigint [ not null ]
+
+	indexes {
+		(user_id, permission_id) [ name: 'uq_auth_user_permissions_user_permission', unique ]
+		(permission_id) [ name: 'idx_auth_user_permissions_permission' ]
+	}
+
+	Note: 'ตาราง direct permission ระดับ global ที่ Django framework เป็นเจ้าของ สงวนไว้สำหรับ permission ระดับระบบและห้ามให้ permission ระดับ tenant ที่นี่'
+}
+
+Table django_content_type [headercolor: #334155] {
+	id bigint [ pk, increment, not null ]
+	app_label varchar(100) [ not null ]
+	model varchar(100) [ not null ]
+
+	indexes {
+		(app_label, model) [ name: 'uq_django_content_type_app_model', unique ]
+	}
+
+	Note: 'ตาราง content type ที่ Django framework เป็นเจ้าของ สร้างและดูแลด้วย Django migrations'
+}
+
+Table user_profiles [headercolor: #334155] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	user_id bigint [ not null, unique ]
+	display_name text [ not null ]
+	phone text
+	email_verified_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	Note: 'ข้อมูล profile ที่ MatterSolv ขยายจาก Default Django User โดย credentials และสถานะเปิดใช้งานระดับระบบยังคงอยู่ใน auth_user'
+}
+
+Table tenant_users [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	user_id bigint
+
+	indexes {
+		(user_id) [ name: 'idx_tenant_users_user' ]
+	}
+
+	Note: 'External reference from the tenant_users module. Open that module view for all columns.'
+}
+
+Table tenants [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	slug text [ not null, unique ]
+	name text [ not null ]
+
+	Note: 'External reference from the tenants module. Open that module view for all columns.'
+}
+
+Ref fk_tenant_users_user_id {
+	tenant_users.user_id > auth_user.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_auth_group_permissions_group_id {
+	auth_group_permissions.group_id > auth_group.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_group_permissions_permission_id {
+	auth_group_permissions.permission_id > auth_permission.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_permission_content_type_id {
+	auth_permission.content_type_id > django_content_type.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_user_profiles_user_id {
+	user_profiles.user_id > auth_user.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_user_groups_user_id {
+	auth_user_groups.user_id > auth_user.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_user_groups_group_id {
+	auth_user_groups.group_id > auth_group.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_user_permissions_user_id {
+	auth_user_user_permissions.user_id > auth_user.id [ delete: cascade, update: no action ]
+}
+
+Ref fk_auth_user_permissions_permission_id {
+	auth_user_user_permissions.permission_id > auth_permission.id [ delete: cascade, update: no action ]
+}

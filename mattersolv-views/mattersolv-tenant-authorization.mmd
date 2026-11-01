@@ -1,0 +1,160 @@
+erDiagram
+	tenant_users }o--|| tenants : references
+	tenant_users }o--|| auth_user : references
+	tenant_users }o--|| tenant_users : references
+	tenant_role_assignments }o--|| tenants : references
+	tenant_role_assignments }o--|| tenant_users : references
+	tenant_role_assignments }o--|| tenant_groups : references
+	tenant_role_assignments }o--|| tenant_users : references
+	tenant_invitations }o--|| tenants : references
+	tenant_invitations }o--|| tenant_users : references
+	tenant_invitations }o--|| tenant_groups : references
+	tenant_invitations }o--|| tenant_users : references
+	tenant_groups }o--|| tenants : references
+	tenant_profiles ||--o{ tenants : references
+	tenant_addresses ||--o{ tenants : references
+	tenant_number_sequences ||--o{ tenants : references
+	audit_events }o--|| tenants : references
+	audit_events }o--|| tenant_users : references
+
+	audit_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT actor_tenant_user_id
+		TEXT module
+		TEXT action
+		TEXT entity_type
+		UUID entity_public_id
+		BIGINT entity_id
+		JSONB before_data
+		JSONB after_data
+		UUID request_id
+		INET ip_address
+		TEXT user_agent
+		TIMESTAMPTZ occurred_at
+	}
+
+	tenant_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		TEXT postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_groups {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT group_id
+		TEXT code
+		TEXT display_name
+		BOOLEAN is_system
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_invitations {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		BIGINT tenant_group_id
+		BIGINT invited_by_tenant_user_id
+		TEXT token_hash
+		TEXT status
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ revoked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_number_sequences {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT sequence_key
+		VARCHAR(20) prefix
+		BIGINT next_number
+		SMALLINT padding
+		TIMESTAMPTZ last_issued_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_profiles {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(254) company_email
+		TEXT website
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_role_assignments {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		BIGINT tenant_group_id
+		BIGINT assigned_by_tenant_user_id
+		TIMESTAMPTZ assigned_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT user_id
+		VARCHAR(150) invited_email
+		TEXT status
+		TEXT invitation_status
+		TEXT preferred_language
+		BIGINT invited_by_tenant_user_id
+		TIMESTAMPTZ invited_at
+		TIMESTAMPTZ last_invitation_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+		TEXT legal_name
+		TEXT tax_id
+		VARCHAR(2) country_code
+		TEXT default_language
+		TEXT timezone
+		TEXT status
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+		TIMESTAMPTZ archived_at
+	}
+
+	auth_user {
+		BIGINT id
+		VARCHAR(254) email
+	}
+
+	plans {
+		BIGINT id
+		UUID public_id
+		TEXT name
+	}

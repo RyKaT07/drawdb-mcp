@@ -1,0 +1,125 @@
+erDiagram
+	task_categories }o--|| tenant_users : references
+	tasks }o--|| task_categories : references
+	tasks }o--|| clients : references
+	tasks }o--|| tenant_users : references
+	tasks }o--|| tenant_users : references
+	task_collaborators }o--|| tasks : references
+	task_collaborators }o--|| tenant_users : references
+	task_collaborators }o--|| tenant_users : references
+	task_attachments }o--|| tasks : references
+	task_attachments }o--|| tenant_users : references
+	task_time_sessions }o--|| tasks : references
+	task_time_sessions }o--|| tenant_users : references
+	tasks }o--|| matters : references
+	task_attachments }o--|| documents : references
+
+	task_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT task_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		BIGINT document_id
+	}
+
+	task_categories {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		TEXT description
+		BOOLEAN is_system
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	task_collaborators {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT task_id
+		BIGINT tenant_user_id
+		BIGINT added_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	task_time_sessions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT task_id
+		BIGINT tenant_user_id
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ stopped_at
+		BIGINT duration_seconds
+		TEXT status
+		BIGINT matter_time_entry_id
+		TEXT note
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tasks {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT category_id
+		BIGINT client_id
+		BIGINT matter_id
+		BIGINT primary_assignee_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		TEXT title
+		TEXT description
+		DATE start_date
+		DATE due_date
+		TEXT priority
+		TEXT status
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ cancelled_at
+		BOOLEAN is_private
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		TEXT document_number
+		TEXT title
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		TEXT matter_number
+		TEXT title
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

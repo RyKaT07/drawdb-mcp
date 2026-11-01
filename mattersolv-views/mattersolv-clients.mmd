@@ -1,0 +1,109 @@
+erDiagram
+	clients }o--|| tenant_users : references
+	client_addresses }o--|| clients : references
+	client_contacts }o--|| clients : references
+	client_contacts }o--|| tenant_users : references
+	client_contact_addresses }o--|| client_contacts : references
+
+	client_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contact_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_contact_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contacts {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT client_id
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		VARCHAR(16) phone
+		VARCHAR(10) phone_extension
+		VARCHAR(254) email
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT client_number
+		TEXT category
+		TEXT kind
+		TEXT display_name
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		DATE birth_date
+		VARCHAR(100) occupation
+		VARCHAR(255) organization_name
+		VARCHAR(20) registration_number
+		VARCHAR(100) contact_name
+		VARCHAR(16) phone
+		VARCHAR(10) phone_extension
+		VARCHAR(254) email
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat
+		SMALLINT credit_term_days
+		BOOLEAN is_vip
+		TEXT billing_cadence
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

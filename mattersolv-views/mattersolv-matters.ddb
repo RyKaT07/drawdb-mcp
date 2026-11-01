@@ -1,0 +1,3070 @@
+{
+  "title": "MatterSolv — Matters",
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "2mXP_HAQd3HlCzE4NXHDy",
+      "name": "matter_clients",
+      "x": 100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "0qBtBsep3BLD1yIPUzPTW",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "tegfAbDGFre_jS9wRs3Zd",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "8oU7OqgPorCvHTaeaIy31",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "zBkyWK8oIKWS9bWJoOV64",
+          "name": "client_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "yfbJNtYH6qXIiWgR7kdW8",
+          "name": "is_primary",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lzHNrIjt-TXXgFiuMWr6Z",
+          "name": "is_billing_party",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fDlptcgX9GZv7dCqK0Bva",
+          "name": "created_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "gkD1d4xgXxSKsgacS3fH_",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Many-to-many Client membership. A partial unique index should enforce at most one primary client per Matter.",
+      "indices": [
+        {
+          "name": "uq_matter_clients_pair",
+          "fields": [
+            "matter_id",
+            "client_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_matter_clients_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_clients_client",
+          "fields": [
+            "tenant_id",
+            "client_id",
+            "matter_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "ENUINRsJgz--9F3JpfV00",
+      "name": "matter_conflict_checks",
+      "x": 390,
+      "y": 300,
+      "fields": [
+        {
+          "id": "zjJbqmRkj6ZivNN4btFte",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "v-lHDpX_lLoBUhtXP3pYO",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "zsVoO0fsE8yN7JKy0O2TB",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "MZkefSM1AbaRFxL-g62Ga",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "jSCjzWp7zx0i48b8j7AUU",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','clear','conflict_found','waived','blocked')",
+          "comment": ""
+        },
+        {
+          "id": "MHzpF1CXNpmPcIaG8WalG",
+          "name": "checked_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "C6HBQe0EuIBB7MQ3IBAZJ",
+          "name": "checked_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "1-ji0b0ukc1aK9sfvalWt",
+          "name": "summary",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ZvdQsV1i4-cXYQEhmLQIt",
+          "name": "decision_reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lkw8m1kB-kPPBBcKT7pQk",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "One conflict-search execution and its overall disposition; individual matches are stored as findings.",
+      "indices": [
+        {
+          "name": "uq_matter_conflict_checks_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_conflict_checks_matter",
+          "fields": [
+            "tenant_id",
+            "matter_id",
+            "checked_at"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "gsMtNW97qB__C-1QB391C",
+      "name": "matter_conflict_findings",
+      "x": 680,
+      "y": 300,
+      "fields": [
+        {
+          "id": "QLupdlJj8jkyjCLwC6ElH",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "IUhy5Uo3oDFFU3gilMeAu",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "eFDO_im9u3pZBwtcioOzb",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "V2VJhQb2jtjxFV6jA9RJ0",
+          "name": "conflict_check_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "RSUtj4qi0LjmSMpw4coh6",
+          "name": "matched_entity_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "matched_entity_type IN ('client','matter','tenant_user','party','other')",
+          "comment": ""
+        },
+        {
+          "id": "_FIf4_MWTQE4ro7hNuFdF",
+          "name": "matched_entity_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "WrjyNjFrPfSJ6m1BpjtS7",
+          "name": "severity",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "severity IN ('low','medium','high','critical')",
+          "comment": ""
+        },
+        {
+          "id": "CgwGD2zBzhJFF9W1PVAjF",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "-7jYNfZzKvJAfc1_VfOJe",
+          "name": "resolution",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "resolution IN ('pending','cleared','waived','blocked')",
+          "comment": ""
+        },
+        {
+          "id": "lPsllM61wTFhzzpEkrR44",
+          "name": "resolved_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "E93WSKiKRa0XK8BZEKGUH",
+          "name": "resolved_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Kg_gSp1h_llAE1ezWGlhg",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Typed conflict-check match. matched_entity_id is intentionally polymorphic and must not be a foreign key.",
+      "indices": [
+        {
+          "name": "uq_matter_conflict_findings_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_conflict_findings_check",
+          "fields": [
+            "tenant_id",
+            "conflict_check_id",
+            "severity"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "nwaxaE-S56CtWdl-i6Xs-",
+      "name": "matter_parties",
+      "x": 970,
+      "y": 300,
+      "fields": [
+        {
+          "id": "RGZvVEBcotFrDSwqGsK_M",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "xjvui24o9HaVUATN8RLVy",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "-G3KS2R4ovuqXR0V2Zqkq",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "soEfLueI_eAlKPPPURn6m",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "S9PGyxP19CNyG7tgWDfni",
+          "name": "linked_client_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9x5v6rHzZCUG4Fj7J9SUQ",
+          "name": "party_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "party_type IN ('person','organization')",
+          "comment": ""
+        },
+        {
+          "id": "fRKIwClK3TgmaJCCBM3In",
+          "name": "party_role",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(party_role) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "a202AQnpqyDWJCvRakZ8Z",
+          "name": "display_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Fjqr3DFxChS8ZKhoYokMh",
+          "name": "normalized_name_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "normalized_name_key = lower(btrim(display_name))",
+          "comment": ""
+        },
+        {
+          "id": "xA3bjWNqWNq89o5OhR_bK",
+          "name": "identity_document_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "identity_document_type IS NULL OR identity_document_type IN ('national_id','passport')",
+          "comment": ""
+        },
+        {
+          "id": "lfBP5brpoiFms1d55oPI5",
+          "name": "identity_number",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 13
+        },
+        {
+          "id": "Yc0cSKvjxVXv69QOvGfPs",
+          "name": "registration_number",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 20
+        },
+        {
+          "id": "JESBa126XU6DYc5aYm5Dk",
+          "name": "notes",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "r5KSSuS6PmSRxdVAIZEdl",
+          "name": "created_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ij3xZoJDsIeIlFWFL5XQI",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "tFeQ6u68EPovB2cKf0Zqo",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Opposing and related parties used by the conflict-check service. PII must be protected and audited.",
+      "indices": [
+        {
+          "name": "uq_matter_parties_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_parties_matter",
+          "fields": [
+            "tenant_id",
+            "matter_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matter_parties_name",
+          "fields": [
+            "tenant_id",
+            "normalized_name_key"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matter_parties_identity",
+          "fields": [
+            "tenant_id",
+            "identity_number"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matter_parties_registration",
+          "fields": [
+            "tenant_id",
+            "registration_number"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "PXsbCySyQgVM1pLAeZngI",
+      "name": "matter_risk_assessments",
+      "x": 100,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "7-CObUgG4EuOiJ-lmhcUH",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "HnAckItXauJFMW_4ctrck",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "8pfjQJdNaQwU6T6vXv83_",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "_mfS7df9Cl-oVARrd1C5I",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "eIlrD4LmznEMbB4_PFc6e",
+          "name": "risk_level",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "risk_level IN ('low','medium','high','critical')",
+          "comment": ""
+        },
+        {
+          "id": "sq9YX9lcqhldiScMOp-9n",
+          "name": "recommendation",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "recommendation IN ('accept','reject','escalate')",
+          "comment": ""
+        },
+        {
+          "id": "sVJwxnWEZ85LZXvyHfvE4",
+          "name": "decision",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "decision IN ('pending','accepted','rejected')",
+          "comment": ""
+        },
+        {
+          "id": "qqjHNprr845ilNPduD-U2",
+          "name": "reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "3e947-n0ZJBRSya6wo9Yq",
+          "name": "assessed_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "m8_w2jmqaLptoNXLdTU9k",
+          "name": "decided_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "xD3Tx9skqX67_XkVsT_L3",
+          "name": "assessed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ziWpdmRLEriRMTYrMyY7i",
+          "name": "decided_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bncNyObb0uYiiH9SflpZC",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Append-oriented risk and intake decision evidence; matters.current_risk_level is the query snapshot.",
+      "indices": [
+        {
+          "name": "uq_matter_risk_assessments_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_risk_assessments_matter",
+          "fields": [
+            "tenant_id",
+            "matter_id",
+            "assessed_at"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "EFU4PJc54GJYlaKoIfGn0",
+      "name": "matter_status_history",
+      "x": 390,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "jZTq3OrjF25dMZ0JriQGv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "1pgYHgy3Ph10hhgbNeqFr",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "arMJe2pjZ6JEHwva-O2wV",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "19QD8qCeAGZyyiso_Nimd",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "wsKxzjcaTY2VZdEWjupWn",
+          "name": "from_status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hz4Zn97bingaIhuiaknHo",
+          "name": "to_status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Mj5U4UMTcp4RSDKalBRWF",
+          "name": "reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7tzYrOslU8RabIhNb4oBM",
+          "name": "changed_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "mmqfZdtKjqZt-6jHDcxGF",
+          "name": "changed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9CxYw5EtwVHPTqkeSniDY",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Typed business status history used by the Matter timeline; every change also writes audit_events.",
+      "indices": [
+        {
+          "name": "uq_matter_status_history_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_status_history_timeline",
+          "fields": [
+            "tenant_id",
+            "matter_id",
+            "changed_at",
+            "id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "eTGGI2kscrBHAoC4rPCEf",
+      "name": "matter_team_members",
+      "x": 680,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "BUHZnQkxL-yI_giRZV6qQ",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "zdWvHeZj4RP2j7wwqMCN5",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "wgc8vZT3cUvQHdBVQEP-t",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "tBK4F4avFniQIQQv_RQn-",
+          "name": "tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5hgrJc0PomyoAxO3BilJk",
+          "name": "role_code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(role_code) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "B83OerPB36MdmxEmYHsBh",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','removed')",
+          "comment": ""
+        },
+        {
+          "id": "eNSVu9phzBvK-B6LHIrVa",
+          "name": "assigned_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "0ux_DD8ZVzKkkJ-4a8T1E",
+          "name": "assigned_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "l7TwFtsZ7NgNj9PlqPU_O",
+          "name": "removed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "U5xKtkws3HCmPA3kKLh4n",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Current Matter team membership. Role vocabulary remains open until DEV-97 is resolved.",
+      "indices": [
+        {
+          "name": "uq_matter_team_members_member",
+          "fields": [
+            "matter_id",
+            "tenant_user_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_matter_team_members_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_team_members_member",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id",
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "GHhTvL9yZqHr2NLWEnsnN",
+      "name": "matter_types",
+      "x": 970,
+      "y": 1014,
+      "fields": [
+        {
+          "id": "LKk_eo3xR_o-ZDbYsldHF",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "u7AVxn-5fne9t9B12C7vs",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "z9T2hCK2mrlTHrZY13vmd",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "huamjiBUkBWMHk1RqBx9P",
+          "name": "code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(code) <> ''",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "8Q0M0GFxw7v5PaJfniTWv",
+          "name": "code_key",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "code_key = lower(btrim(code))",
+          "comment": "",
+          "size": 50
+        },
+        {
+          "id": "LWobg1TiFmeJGWGpuvzpd",
+          "name": "name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "zHPzk2Bg--UvVopKW7yQP",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qCu7O5SuWPRMoGMvW5Fog",
+          "name": "is_system",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hwtQbaQ2IwfDrxCoR0FzH",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','archived') AND ((status = 'archived') = (archived_at IS NOT NULL))",
+          "comment": ""
+        },
+        {
+          "id": "MDmbACwwov_WrR3N8w27O",
+          "name": "archived_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7j_L-plw2S_8Km2XboeM5",
+          "name": "created_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "btE87EklaEntKrTaxrUfm",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "SkVapH2VO8_Evn1PUX0oH",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Tenant-scoped Matter type catalogue; seed values may be system-owned while allowing later tenant configuration.",
+      "indices": [
+        {
+          "name": "uq_matter_types_tenant_code_key",
+          "fields": [
+            "tenant_id",
+            "code_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_matter_types_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matter_types_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "HIOtW_2GjzGkppym4hf7K",
+      "name": "matters",
+      "x": 100,
+      "y": 1620,
+      "fields": [
+        {
+          "id": "sVuLagPQll1O8c1YEKsR7",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "BtYaDAHzKPa8p8pvpAy92",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "W3Fswok6NIk2r2_c164KH",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "mm1uT_6-2AkV4CBe2pehW",
+          "name": "matter_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(matter_number) <> ''",
+          "comment": "Allocated atomically from tenant_number_sequences where sequence_key = 'matter'."
+        },
+        {
+          "id": "HjxakOCbgiix3az--qI7v",
+          "name": "matter_type_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Wxal7KaZYASPRKVhf12K3",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "-kOA9BSolJOxjZnuISVv-",
+          "name": "case_number",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "-PeJ232c5OOPvu6RqHy9U",
+          "name": "court_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "TFgyin9GLHAl6vuGeu-Cc",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "o-aiI60YG2gztGPHO-Vly",
+          "name": "lead_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fronduiJjIAVdIXlvns7b",
+          "name": "created_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "WtfWAlRMxyQkMOf5ywPxB",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "intake",
+          "check": "btrim(status) <> ''",
+          "comment": "Workflow vocabulary remains registry-driven until DEV-110 is resolved."
+        },
+        {
+          "id": "8a7grHChtIrq2-a6IhNgd",
+          "name": "billing_status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "unbilled",
+          "check": "billing_status IN ('unbilled','partially_billed','billed','paid','on_hold')",
+          "comment": ""
+        },
+        {
+          "id": "zKYYajklDCxIxxAS6Rt0K",
+          "name": "acceptance_status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "acceptance_status IN ('pending','accepted','rejected')",
+          "comment": ""
+        },
+        {
+          "id": "kc9Toet9wYyBdGUBM-8A_",
+          "name": "current_risk_level",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "current_risk_level IS NULL OR current_risk_level IN ('low','medium','high','critical')",
+          "comment": ""
+        },
+        {
+          "id": "D4aLokNLCcuHODgAikhZV",
+          "name": "opened_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QwTJGfkmSTa0gB1wbzns-",
+          "name": "closed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "EeiZ722Q-k8NFcXMQC1Mb",
+          "name": "retention_starts_on",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "iARMwQvWuoRzZHQHS2ER2",
+          "name": "closure_reason",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "h40EvlidndwoewUjr4YdH",
+          "name": "outcome_summary",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "x-zmFOT0NjOI-ccOYl_1x",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "14nbYzVb35P8E63eoNINs",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Central legal Matter record. Workflow status is intentionally registry-driven while billing status remains separate.",
+      "indices": [
+        {
+          "name": "uq_matters_tenant_number",
+          "fields": [
+            "tenant_id",
+            "matter_number"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_matters_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_matters_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status",
+            "updated_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matters_lead_status",
+          "fields": [
+            "tenant_id",
+            "lead_tenant_user_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matters_case_number",
+          "fields": [
+            "tenant_id",
+            "case_number"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_matters_type",
+          "fields": [
+            "tenant_id",
+            "matter_type_id",
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "5lEQnX2rOlt75ctGyCfTR",
+      "name": "time_entries",
+      "x": 390,
+      "y": 1620,
+      "fields": [
+        {
+          "id": "fzcEEGW5ilgmo2P0gShaw",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "Py-rKGFsd4EohN8-RjO7E",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "7R_TeM5DRgqdzcJz-L0qE",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "8KPvKQfv0WiDxd6dHHoXF",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qJYS0nMwMsMifGwlHUQIa",
+          "name": "task_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "UduOE10jNaxLJEgUR9ppq",
+          "name": "document_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional related Document."
+        },
+        {
+          "id": "hX96U5DNwymK-96NPlHK4",
+          "name": "tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4woVLqZYHeZHePxhPgu4y",
+          "name": "entry_method",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "entry_method IN ('timer','manual')",
+          "comment": ""
+        },
+        {
+          "id": "5pmY1RWhKVKi4QAbXZirA",
+          "name": "work_date",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "NcOnwW7XwpXJjxdY8zuNL",
+          "name": "started_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "vivpyPne4-bfKLVRzMc-8",
+          "name": "ended_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "ended_at IS NULL OR (started_at IS NOT NULL AND ended_at > started_at)",
+          "comment": ""
+        },
+        {
+          "id": "ESblMolu9FstgFszQ98-a",
+          "name": "duration_minutes",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "duration_minutes > 0",
+          "comment": ""
+        },
+        {
+          "id": "TamxFILYvD29D0DVGzRo8",
+          "name": "work_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(work_type) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "x38lDSawCnA3aFW0ZQiJZ",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "oJgb8N4mpD0K4Nsptd-lG",
+          "name": "is_billable",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "IJHw3WXR-A_x6vpVj5f4m",
+          "name": "hourly_rate",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "hourly_rate IS NULL OR hourly_rate >= 0",
+          "comment": ""
+        },
+        {
+          "id": "Gn_cIJ-m1EJ517lfH9ahH",
+          "name": "billable_amount",
+          "type": "NUMERIC(12,2)",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "billable_amount IS NULL OR billable_amount >= 0",
+          "comment": ""
+        },
+        {
+          "id": "rUl7TAvyww_EjtNKIFnC4",
+          "name": "currency",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "THB",
+          "check": "char_length(currency) = 3",
+          "comment": "",
+          "size": 3
+        },
+        {
+          "id": "PlaxII6QtrUqHiKlc6vPq",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "draft",
+          "check": "status IN ('draft','submitted','approved','rejected','invoiced','locked')",
+          "comment": ""
+        },
+        {
+          "id": "592VIcErJHscZbCeSbtj8",
+          "name": "submitted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "_5bf96dYNHjBT8hjnQm_n",
+          "name": "approved_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5j7pzpTFgFVDFT38lJlNH",
+          "name": "locked_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MZk303hyUK2RP8YlXVLSW",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hbszIIbpP-srISTy3sckI",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Matter work-time source of truth. Approved or invoiced entries are locked from ordinary edits.",
+      "indices": [
+        {
+          "name": "uq_time_entries_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_time_entries_matter_date",
+          "fields": [
+            "tenant_id",
+            "matter_id",
+            "work_date"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_time_entries_member_status",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id",
+            "status",
+            "work_date"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_time_entries_task",
+          "fields": [
+            "tenant_id",
+            "task_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "K50oETvW-ARso1KZVdjQO",
+      "name": "time_entry_approvals",
+      "x": 680,
+      "y": 1620,
+      "fields": [
+        {
+          "id": "q2Avu678JL5a0J8fyZ1Lo",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "LiUapCCQSaIjWmg9MQTc5",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "aVOC2bCtqMdwYZkengbuK",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary."
+        },
+        {
+          "id": "zRxFogOpcp6oAsbEz9sNr",
+          "name": "time_entry_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "GW3vNQltGPMRs3GmQLC3P",
+          "name": "request_round",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "request_round >= 1",
+          "comment": ""
+        },
+        {
+          "id": "W_41n-rWcoB6s94nd2jUm",
+          "name": "requested_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "FAwwJ2nzh9UBnyMaX1vHP",
+          "name": "decided_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "B4S-mydoi2RlVcolrZ30z",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','approved','rejected','changes_requested')",
+          "comment": ""
+        },
+        {
+          "id": "UuAwm7dcY_9k3fu0ts8Sl",
+          "name": "requested_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7YEQKbFuUbLsAWeQDKxLy",
+          "name": "decided_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "d8Dv7XhSIuVk69PLdrZ7H",
+          "name": "decision_comment",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hWeFCeuzecdJOjm3-TkqY",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Append-oriented approval rounds for submitted time entries.",
+      "indices": [
+        {
+          "name": "uq_time_entry_approvals_round",
+          "fields": [
+            "time_entry_id",
+            "request_round"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_time_entry_approvals_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_time_entry_approvals_pending",
+          "fields": [
+            "tenant_id",
+            "status",
+            "requested_at"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#047857"
+    },
+    {
+      "id": "-MBKqiIQTDHX9WM6FOhVv",
+      "name": "calendar_events",
+      "x": 100,
+      "y": 2762,
+      "fields": [
+        {
+          "id": "14BYLA-uWQDe2gihvMR93",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "4lpca7oroHfThQprTNqI5",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "EJhqatrN6CW0Ag04VuKFI",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional linked Matter; composite tenant FK required in migration."
+        },
+        {
+          "id": "ughsagzH10_I8e7uVI2r7",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the calendar_events module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "TTbLrrXs3tRXgdPZqZ6fl",
+      "name": "clients",
+      "x": 390,
+      "y": 2762,
+      "fields": [
+        {
+          "id": "yZ0QohvpgRHx-4E4C7xyJ",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "qSJ-D0hBCymWnFWGFLlON",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "kAZuZkuJECOUKt42OjRi5",
+          "name": "client_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(client_number) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "DFA7yiIRij0cY_4v3fXy4",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 254
+        }
+      ],
+      "comment": "External reference from the clients module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "SMYBMifOyNSd60CRDXUJD",
+      "name": "documents",
+      "x": 680,
+      "y": 2762,
+      "fields": [
+        {
+          "id": "Kbtj1pUXZdjSEdHvkKJU2",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "QJFiac82tJq89kl_Thk8u",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "huVzD7aMZ_sWtZeBSDTvk",
+          "name": "document_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Nullable until the per-tenant numbering policy in DEV-147/170 is approved."
+        },
+        {
+          "id": "XJGeAzE64cBJHkFFITOad",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "M-VJ0OvgvIWspWY_1nJPg",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the documents module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "pQCTtg-0tHGVqptAAfIZ8",
+      "name": "quotations",
+      "x": 970,
+      "y": 2762,
+      "fields": [
+        {
+          "id": "8ZRAE61ixR6VvW79aY1Co",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "yH9IFszoEKQMSLoyLNpQF",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "IaE3VZ76s43Cz4HMbwGvV",
+          "name": "quotation_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(quotation_number) <> ''",
+          "comment": "Allocated atomically from tenant_number_sequences where sequence_key = 'quotation'."
+        },
+        {
+          "id": "QD4LYNgARI_P5mWofAnFz",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional linked Matter; composite tenant FK required in migration."
+        },
+        {
+          "id": "V2J3_q7_UHTmZnRM5MVzh",
+          "name": "converted_matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Matter created or linked when the accepted quotation is converted."
+        }
+      ],
+      "comment": "External reference from the quotations module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "44snD6sJSxghtEvaCOUCZ",
+      "name": "tasks",
+      "x": 1260,
+      "y": 2762,
+      "fields": [
+        {
+          "id": "s5qU44H3FGGpAWIt0nwhO",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "sg8Y-kNwskO5zKUMuKBMm",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "NZ6tUdU1crD6LisKZGhyQ",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional linked Matter; composite tenant FK required in migration."
+        },
+        {
+          "id": "MWnVOrHfzr_DGCiO5DpY-",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tasks module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "EIt8WECuYSHn6OWablvmi",
+      "name": "tenant_users",
+      "x": 100,
+      "y": 3080,
+      "fields": [
+        {
+          "id": "TIdekZpmecw36SXXW1v_B",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "2b085469-4405-4754-96a8-e6d8f3a4f336",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        }
+      ],
+      "comment": "External reference from the tenant_users module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "WSJW9wPQZpYv8OGoOKob4",
+      "name": "tenants",
+      "x": 390,
+      "y": 3080,
+      "fields": [
+        {
+          "id": "QjhdpnU_DdJkKQUu2c_Sv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "bba3cf31-c573-45f2-b754-916ffdbcd70a",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "shtfACgvXzISDOZzTcWcO",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug = lower(slug)",
+          "comment": ""
+        },
+        {
+          "id": "s9dvJZdqCbceU4wBnfar2",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenants module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rQ_B7IxjsitE1pCgAZ8P8",
+      "name": "fk_matter_types_created_by_tenant_user_id",
+      "startTableId": "GHhTvL9yZqHr2NLWEnsnN",
+      "startFieldId": "7j_L-plw2S_8Km2XboeM5",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "IhkLzM1ImVWConcDo3CyH",
+      "name": "fk_matters_matter_type_id",
+      "startTableId": "HIOtW_2GjzGkppym4hf7K",
+      "startFieldId": "HjxakOCbgiix3az--qI7v",
+      "endTableId": "GHhTvL9yZqHr2NLWEnsnN",
+      "endFieldId": "LKk_eo3xR_o-ZDbYsldHF",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "OJZJOzekax67NWt54ftaY",
+      "name": "fk_matters_lead_tenant_user_id",
+      "startTableId": "HIOtW_2GjzGkppym4hf7K",
+      "startFieldId": "o-aiI60YG2gztGPHO-Vly",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "GFV4jgDgkBJJxW8bYa6nI",
+      "name": "fk_matters_created_by_tenant_user_id",
+      "startTableId": "HIOtW_2GjzGkppym4hf7K",
+      "startFieldId": "fronduiJjIAVdIXlvns7b",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "WKwu7DkH6yvhm7HxahVhe",
+      "name": "fk_matter_clients_matter_id",
+      "startTableId": "2mXP_HAQd3HlCzE4NXHDy",
+      "startFieldId": "8oU7OqgPorCvHTaeaIy31",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "t27jOIWeqRyc1bRAUcsTc",
+      "name": "fk_matter_clients_client_id",
+      "startTableId": "2mXP_HAQd3HlCzE4NXHDy",
+      "startFieldId": "zBkyWK8oIKWS9bWJoOV64",
+      "endTableId": "TTbLrrXs3tRXgdPZqZ6fl",
+      "endFieldId": "yZ0QohvpgRHx-4E4C7xyJ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "BX3USh5nzRS3yerr9G0we",
+      "name": "fk_matter_clients_created_by_tenant_user_id",
+      "startTableId": "2mXP_HAQd3HlCzE4NXHDy",
+      "startFieldId": "fDlptcgX9GZv7dCqK0Bva",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "uTrZr2AapfLKzIaUQzvxm",
+      "name": "fk_matter_parties_matter_id",
+      "startTableId": "nwaxaE-S56CtWdl-i6Xs-",
+      "startFieldId": "soEfLueI_eAlKPPPURn6m",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "hXtofTwWuiCpru0QcHZPb",
+      "name": "fk_matter_parties_linked_client_id",
+      "startTableId": "nwaxaE-S56CtWdl-i6Xs-",
+      "startFieldId": "S9PGyxP19CNyG7tgWDfni",
+      "endTableId": "TTbLrrXs3tRXgdPZqZ6fl",
+      "endFieldId": "yZ0QohvpgRHx-4E4C7xyJ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "0xFeoPZFHH_OrrQptFhjD",
+      "name": "fk_matter_parties_created_by_tenant_user_id",
+      "startTableId": "nwaxaE-S56CtWdl-i6Xs-",
+      "startFieldId": "r5KSSuS6PmSRxdVAIZEdl",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "f70D0PTjZ3_OPF4nd7nA7",
+      "name": "fk_matter_team_members_matter_id",
+      "startTableId": "eTGGI2kscrBHAoC4rPCEf",
+      "startFieldId": "wgc8vZT3cUvQHdBVQEP-t",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "KD91nA1Xg3TTNp_SLfbuK",
+      "name": "fk_matter_team_members_tenant_user_id",
+      "startTableId": "eTGGI2kscrBHAoC4rPCEf",
+      "startFieldId": "tBK4F4avFniQIQQv_RQn-",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "bxM0Dmw9nrw-JnQPbhAm3",
+      "name": "fk_matter_team_members_assigned_by_tenant_user_id",
+      "startTableId": "eTGGI2kscrBHAoC4rPCEf",
+      "startFieldId": "eNSVu9phzBvK-B6LHIrVa",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "1zl3RAqrRE9UWg6gXnyro",
+      "name": "fk_matter_conflict_checks_matter_id",
+      "startTableId": "ENUINRsJgz--9F3JpfV00",
+      "startFieldId": "MZkefSM1AbaRFxL-g62Ga",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "56oM0j9sOesfzPR7o6sWE",
+      "name": "fk_matter_conflict_checks_checked_by_tenant_user_id",
+      "startTableId": "ENUINRsJgz--9F3JpfV00",
+      "startFieldId": "MHzpF1CXNpmPcIaG8WalG",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "Ae1wJfFjsrHWl9sgmiUuf",
+      "name": "fk_matter_conflict_findings_conflict_check_id",
+      "startTableId": "gsMtNW97qB__C-1QB391C",
+      "startFieldId": "V2VJhQb2jtjxFV6jA9RJ0",
+      "endTableId": "ENUINRsJgz--9F3JpfV00",
+      "endFieldId": "zjJbqmRkj6ZivNN4btFte",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "UgeGDlLoRn1WXugBCBRI9",
+      "name": "fk_matter_conflict_findings_resolved_by_tenant_user_id",
+      "startTableId": "gsMtNW97qB__C-1QB391C",
+      "startFieldId": "lPsllM61wTFhzzpEkrR44",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "FGIStbOMJUUR7UEGUJ0FZ",
+      "name": "fk_matter_risk_assessments_matter_id",
+      "startTableId": "PXsbCySyQgVM1pLAeZngI",
+      "startFieldId": "_mfS7df9Cl-oVARrd1C5I",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "SNDmududMHI4PqZiH0MBZ",
+      "name": "fk_matter_risk_assessments_assessed_by_tenant_user_id",
+      "startTableId": "PXsbCySyQgVM1pLAeZngI",
+      "startFieldId": "3e947-n0ZJBRSya6wo9Yq",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "1VuqpyUOzv6nKzCNyT3h5",
+      "name": "fk_matter_risk_assessments_decided_by_tenant_user_id",
+      "startTableId": "PXsbCySyQgVM1pLAeZngI",
+      "startFieldId": "m8_w2jmqaLptoNXLdTU9k",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "KErBAA567hCfLxV3T8HNm",
+      "name": "fk_matter_status_history_matter_id",
+      "startTableId": "EFU4PJc54GJYlaKoIfGn0",
+      "startFieldId": "19QD8qCeAGZyyiso_Nimd",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "ah597hbLPpPYivjY3sY4r",
+      "name": "fk_matter_status_history_changed_by_tenant_user_id",
+      "startTableId": "EFU4PJc54GJYlaKoIfGn0",
+      "startFieldId": "7tzYrOslU8RabIhNb4oBM",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "2d7meOKN0CdQO95wjxR5-",
+      "name": "fk_time_entries_matter_id",
+      "startTableId": "5lEQnX2rOlt75ctGyCfTR",
+      "startFieldId": "8KPvKQfv0WiDxd6dHHoXF",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "dbABEUz75w7gnfTi-4WFk",
+      "name": "fk_time_entries_task_id",
+      "startTableId": "5lEQnX2rOlt75ctGyCfTR",
+      "startFieldId": "qJYS0nMwMsMifGwlHUQIa",
+      "endTableId": "44snD6sJSxghtEvaCOUCZ",
+      "endFieldId": "s5qU44H3FGGpAWIt0nwhO",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "Oh-bSwTjiEX-6kxbrqUg3",
+      "name": "fk_time_entries_tenant_user_id",
+      "startTableId": "5lEQnX2rOlt75ctGyCfTR",
+      "startFieldId": "hX96U5DNwymK-96NPlHK4",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "HyfCgGlIp4LueQIxc697b",
+      "name": "fk_time_entry_approvals_time_entry_id",
+      "startTableId": "K50oETvW-ARso1KZVdjQO",
+      "startFieldId": "zRxFogOpcp6oAsbEz9sNr",
+      "endTableId": "5lEQnX2rOlt75ctGyCfTR",
+      "endFieldId": "fzcEEGW5ilgmo2P0gShaw",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "0JwaCh_mggLBEC8D-dKrm",
+      "name": "fk_time_entry_approvals_requested_by_tenant_user_id",
+      "startTableId": "K50oETvW-ARso1KZVdjQO",
+      "startFieldId": "W_41n-rWcoB6s94nd2jUm",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "qnuY4AUg6vGQonwO9CYuE",
+      "name": "fk_time_entry_approvals_decided_by_tenant_user_id",
+      "startTableId": "K50oETvW-ARso1KZVdjQO",
+      "startFieldId": "FAwwJ2nzh9UBnyMaX1vHP",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "bI3LJ5rdVyvzazsP4_uoN",
+      "name": "fk_calendar_events_matter_id",
+      "startTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "startFieldId": "EJhqatrN6CW0Ag04VuKFI",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "Vc4DsI9pC6jSWszJTw7Hv",
+      "name": "fk_tasks_matter_id",
+      "startTableId": "44snD6sJSxghtEvaCOUCZ",
+      "startFieldId": "NZ6tUdU1crD6LisKZGhyQ",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "WfdM2ZmF_cXY4PdRZcA4_",
+      "name": "fk_quotations_matter_id",
+      "startTableId": "pQCTtg-0tHGVqptAAfIZ8",
+      "startFieldId": "QD4LYNgARI_P5mWofAnFz",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "lRXCxphvx2j4btKPqiS6G",
+      "name": "fk_quotations_converted_matter_id",
+      "startTableId": "pQCTtg-0tHGVqptAAfIZ8",
+      "startFieldId": "V2J3_q7_UHTmZnRM5MVzh",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "mvNpnX1fRnudOTuhefK8u",
+      "name": "fk_documents_matter_id",
+      "startTableId": "SMYBMifOyNSd60CRDXUJD",
+      "startFieldId": "XJGeAzE64cBJHkFFITOad",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "kCReKZcQwP4GuL3_l6YGQ",
+      "name": "fk_time_entries_document_id",
+      "startTableId": "5lEQnX2rOlt75ctGyCfTR",
+      "startFieldId": "UduOE10jNaxLJEgUR9ppq",
+      "endTableId": "SMYBMifOyNSd60CRDXUJD",
+      "endFieldId": "Kbtj1pUXZdjSEdHvkKJU2",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "title": "วิธีอ่านมุมมอง Matters",
+      "content": "• ตารางสีของโมดูลแสดงคอลัมน์ครบถ้วน\n• ตารางสีเทาเป็น External Reference และแสดงเฉพาะคอลัมน์สำคัญ\n• ซ่อนเส้น tenant_id และ created_by/updated_by ที่ซ้ำ เพื่อให้เห็น Business Relationship ชัดขึ้น\n• Foreign Key ทั้งหมดยังคงอยู่ใน mattersolv-phase0.ddb ซึ่งเป็น Full ER",
+      "x": 30,
+      "y": 25,
+      "color": "#fef3c7",
+      "width": 1160,
+      "height": 178
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Matters",
+      "x": 30,
+      "y": 230,
+      "width": 1210,
+      "height": 2382,
+      "color": "#d1fae5"
+    },
+    {
+      "id": 1,
+      "name": "External References",
+      "x": 30,
+      "y": 2692,
+      "width": 1500,
+      "height": 660,
+      "color": "#f1f5f9"
+    }
+  ]
+}

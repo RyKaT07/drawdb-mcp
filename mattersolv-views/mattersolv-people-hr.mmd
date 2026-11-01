@@ -1,0 +1,132 @@
+erDiagram
+	employees }o--|| tenant_users : references
+	employee_addresses }o--|| employees : references
+	departments }o--|| departments : references
+	employees }o--|| departments : references
+	employees }o--|| job_positions : references
+	employees }o--|| employees : references
+	employee_employment_versions }o--|| employees : references
+	employee_employment_versions }o--|| departments : references
+	employee_employment_versions }o--|| job_positions : references
+	employee_employment_versions }o--|| employees : references
+	employee_employment_versions }o--|| tenant_users : references
+	employees }o--|| employee_employment_versions : references
+
+	departments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		BIGINT parent_department_id
+		TEXT status
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	employee_addresses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT employee_id
+		TEXT address_type
+		VARCHAR(255) building
+		VARCHAR(100) road
+		VARCHAR(100) alley
+		TEXT subdistrict
+		TEXT district
+		TEXT province
+		VARCHAR(5) postal_code
+		VARCHAR(2) country_code
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	employee_employment_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT employee_id
+		DATE effective_from
+		BIGINT department_id
+		BIGINT job_position_id
+		BIGINT manager_employee_id
+		VARCHAR(20) employment_type
+		DATE contract_start_date
+		DATE contract_end_date
+		VARCHAR(255) change_reason
+		BOOLEAN is_active
+		BIGINT recorded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	employees {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT tenant_user_id
+		VARCHAR(50) employee_number
+		TEXT profile_image_url
+		TEXT prefix
+		VARCHAR(50) prefix_other
+		VARCHAR(100) first_name
+		VARCHAR(100) last_name
+		VARCHAR(254) work_email
+		VARCHAR(16) work_phone
+		VARCHAR(16) work_mobile
+		BIGINT current_employment_version_id
+		BIGINT department_id
+		BIGINT job_position_id
+		BIGINT manager_employee_id
+		VARCHAR(20) employment_type
+		DATE contract_start_date
+		DATE contract_end_date
+		DATE employment_start_date
+		VARCHAR(254) private_email
+		VARCHAR(16) private_phone
+		TEXT identity_document_type
+		VARCHAR(13) identity_number
+		VARCHAR(200) language_proficiency
+		VARCHAR(20) line_id
+		VARCHAR(20) wechat_id
+		TEXT[] tags
+		TEXT status
+		DATE departure_date
+		TEXT departure_reason
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+		VARCHAR(50) employee_number_key
+	}
+
+	job_positions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(100) name
+		TEXT status
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	auth_user {
+		BIGINT id
+		VARCHAR(254) email
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

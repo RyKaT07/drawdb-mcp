@@ -1,0 +1,639 @@
+Table billing_documents [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	document_kind text [ not null ]
+	document_number text
+	invoice_id bigint
+	payment_id bigint
+	document_id bigint [ not null ]
+	status text [ not null, default: 'issued' ]
+	issued_by_tenant_user_id bigint
+	issued_at timestamptz [ not null, default: `now()` ]
+	voided_at timestamptz
+	void_reason text
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, document_number) [ name: 'uq_billing_documents_tenant_number', unique ]
+		(tenant_id, id) [ name: 'uq_billing_documents_tenant_id', unique ]
+		(tenant_id, invoice_id) [ name: 'idx_billing_documents_invoice' ]
+		(tenant_id, payment_id) [ name: 'idx_billing_documents_payment' ]
+	}
+
+	Note: 'Issued tax invoice or receipt linked to an immutable managed Document.'
+}
+
+Table billing_schedules [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	sales_order_id bigint [ not null ]
+	quotation_milestone_id bigint
+	sequence_number integer [ not null ]
+	description text [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	due_type text [ not null ]
+	due_date date
+	status text [ not null, default: 'pending' ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(sales_order_id, sequence_number) [ name: 'uq_billing_schedules_sequence', unique ]
+		(tenant_id, id) [ name: 'uq_billing_schedules_tenant_id', unique ]
+		(tenant_id, status, due_date) [ name: 'idx_billing_schedules_due' ]
+	}
+
+	Note: 'Invoice schedule derived from quotation milestones or manually agreed billing terms.'
+}
+
+Table client_deposits [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	deposit_number text
+	client_id bigint [ not null ]
+	matter_id bigint
+	currency varchar(3) [ not null, default: 'THB' ]
+	total_received "numeric(12,2)" [ not null, default: 0 ]
+	total_applied "numeric(12,2)" [ not null, default: 0 ]
+	total_refunded "numeric(12,2)" [ not null, default: 0 ]
+	balance "numeric(12,2)" [ not null, default: 0 ]
+	status text [ not null, default: 'active' ]
+	created_by_tenant_user_id bigint
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, deposit_number) [ name: 'uq_client_deposits_tenant_number', unique ]
+		(tenant_id, id) [ name: 'uq_client_deposits_tenant_id', unique ]
+		(tenant_id, client_id, status) [ name: 'idx_client_deposits_client' ]
+		(tenant_id, matter_id, status) [ name: 'idx_client_deposits_matter' ]
+	}
+
+	Note: 'Client deposit liability. matter_id may be NULL for client-level deposits until DEV-131 is resolved.'
+}
+
+Table deposit_refund_requests [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	client_deposit_id bigint [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	reason text [ not null ]
+	status text [ not null, default: 'pending' ]
+	requested_by_tenant_user_id bigint [ not null ]
+	decided_by_tenant_user_id bigint
+	requested_at timestamptz [ not null, default: `now()` ]
+	decided_at timestamptz
+	decision_comment text
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_deposit_refund_requests_tenant_id', unique ]
+		(tenant_id, status, requested_at) [ name: 'idx_deposit_refund_requests_pending' ]
+	}
+
+	Note: 'Approval workflow for deposit refunds, matching the unresolved DEV-130 authority decision.'
+}
+
+Table deposit_transactions [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	client_deposit_id bigint [ not null ]
+	transaction_type text [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	payment_id bigint
+	invoice_id bigint
+	occurred_at timestamptz [ not null, default: `now()` ]
+	actor_tenant_user_id bigint
+	note text
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_deposit_transactions_tenant_id', unique ]
+		(tenant_id, client_deposit_id, occurred_at, id) [ name: 'idx_deposit_transactions_ledger' ]
+	}
+
+	Note: 'Immutable deposit ledger for receipts, invoice applications, refunds, and approved adjustments.'
+}
+
+Table invoice_adjustments [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	invoice_id bigint [ not null ]
+	adjustment_type text [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	reason text [ not null ]
+	status text [ not null, default: 'pending' ]
+	requested_by_tenant_user_id bigint [ not null ]
+	decided_by_tenant_user_id bigint
+	requested_at timestamptz [ not null, default: `now()` ]
+	decided_at timestamptz
+	decision_comment text
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_invoice_adjustments_tenant_id', unique ]
+		(tenant_id, status, requested_at) [ name: 'idx_invoice_adjustments_pending' ]
+		(tenant_id, invoice_id, created_at) [ name: 'idx_invoice_adjustments_invoice' ]
+	}
+
+	Note: 'Approval record for invoice credit/debit adjustments, matching billing.approve_invoice_adjustment.'
+}
+
+Table invoice_items [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	invoice_id bigint [ not null ]
+	sales_order_item_id bigint
+	time_entry_id bigint
+	matter_expense_id bigint
+	line_type text [ not null ]
+	sort_order integer [ not null ]
+	description text [ not null ]
+	quantity "numeric(12,2)" [ not null, default: 1 ]
+	unit_price "numeric(12,2)" [ not null, default: 0 ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(invoice_id, sort_order) [ name: 'uq_invoice_items_order', unique ]
+		(tenant_id, id) [ name: 'uq_invoice_items_tenant_id', unique ]
+		(tenant_id, time_entry_id) [ name: 'idx_invoice_items_time' ]
+		(tenant_id, matter_expense_id) [ name: 'idx_invoice_items_expense' ]
+	}
+
+	Note: 'Traceable invoice line sourced from an order item, approved time entry, expense, or manual adjustment.'
+}
+
+Table invoices [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	invoice_number text
+	sales_order_id bigint [ not null ]
+	client_id bigint [ not null ]
+	matter_id bigint
+	issue_date date [ not null ]
+	due_date date [ not null ]
+	currency varchar(3) [ not null, default: 'THB' ]
+	subtotal "numeric(12,2)" [ not null, default: 0 ]
+	discount_amount "numeric(12,2)" [ not null, default: 0 ]
+	tax_amount "numeric(12,2)" [ not null, default: 0 ]
+	total_amount "numeric(12,2)" [ not null, default: 0 ]
+	amount_paid "numeric(12,2)" [ not null, default: 0 ]
+	balance_due "numeric(12,2)" [ not null, default: 0 ]
+	status text [ not null, default: 'draft' ]
+	document_id bigint
+	created_by_tenant_user_id bigint
+	sent_at timestamptz
+	paid_at timestamptz
+	cancelled_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, invoice_number) [ name: 'uq_invoices_tenant_number', unique ]
+		(tenant_id, id) [ name: 'uq_invoices_tenant_id', unique ]
+		(tenant_id, status, due_date) [ name: 'idx_invoices_status_due' ]
+		(tenant_id, client_id, issue_date) [ name: 'idx_invoices_client' ]
+		(tenant_id, matter_id, status) [ name: 'idx_invoices_matter' ]
+	}
+
+	Note: 'Client receivable. Numbering remains nullable until the DEV-147 policy is approved.'
+}
+
+Table matter_expenses [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	matter_id bigint [ not null ]
+	task_id bigint
+	incurred_by_tenant_user_id bigint
+	expense_date date [ not null ]
+	category text [ not null ]
+	description text [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	currency varchar(3) [ not null, default: 'THB' ]
+	is_billable boolean [ not null, default: true ]
+	status text [ not null, default: 'draft' ]
+	receipt_document_id bigint
+	approved_by_tenant_user_id bigint
+	approved_at timestamptz
+	created_by_tenant_user_id bigint
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_matter_expenses_tenant_id', unique ]
+		(tenant_id, matter_id, expense_date) [ name: 'idx_matter_expenses_matter' ]
+		(tenant_id, status, expense_date) [ name: 'idx_matter_expenses_status' ]
+	}
+
+	Note: 'Matter-related office expense. Detailed reimbursement and approval rules remain policy-driven until DEV-163 is resolved.'
+}
+
+Table payment_allocations [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	payment_id bigint [ not null ]
+	invoice_id bigint [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	allocated_by_tenant_user_id bigint
+	allocated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(payment_id, invoice_id) [ name: 'uq_payment_allocations_pair', unique ]
+		(tenant_id, id) [ name: 'uq_payment_allocations_tenant_id', unique ]
+		(tenant_id, invoice_id) [ name: 'idx_payment_allocations_invoice' ]
+	}
+
+	Note: 'Many-to-many allocation between payments and invoices; allocation totals are validated transactionally.'
+}
+
+Table payment_refund_requests [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	payment_id bigint [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	reason text [ not null ]
+	status text [ not null, default: 'pending' ]
+	requested_by_tenant_user_id bigint [ not null ]
+	decided_by_tenant_user_id bigint
+	requested_at timestamptz [ not null, default: `now()` ]
+	decided_at timestamptz
+	provider_refund_id text
+	decision_comment text
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_payment_refund_requests_tenant_id', unique ]
+		(tenant_id, status, requested_at) [ name: 'idx_payment_refund_requests_pending' ]
+	}
+
+	Note: 'Approval workflow for payment refunds, matching billing.approve_payment_refund.'
+}
+
+Table payments [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	payment_number text
+	client_id bigint [ not null ]
+	matter_id bigint
+	received_at timestamptz [ not null ]
+	payment_method text [ not null ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	currency varchar(3) [ not null, default: 'THB' ]
+	status text [ not null, default: 'pending' ]
+	provider text
+	external_transaction_id text
+	idempotency_key text [ unique ]
+	recorded_by_tenant_user_id bigint
+	note text
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, payment_number) [ name: 'uq_payments_tenant_number', unique ]
+		(tenant_id, id) [ name: 'uq_payments_tenant_id', unique ]
+		(tenant_id, client_id, received_at) [ name: 'idx_payments_client' ]
+		(tenant_id, status, received_at) [ name: 'idx_payments_status' ]
+	}
+
+	Note: 'Client payment, distinct from platform subscription payment_transactions. Provider fields remain generic.'
+}
+
+Table sales_order_items [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	sales_order_id bigint [ not null ]
+	quotation_item_id bigint
+	sort_order integer [ not null ]
+	description text [ not null ]
+	pricing_model text [ not null ]
+	quantity "numeric(12,2)" [ not null, default: 1 ]
+	unit_price "numeric(12,2)" [ not null, default: 0 ]
+	amount "numeric(12,2)" [ not null, default: 0 ]
+	billing_status text [ not null, default: 'unbilled' ]
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(sales_order_id, sort_order) [ name: 'uq_sales_order_items_order', unique ]
+		(tenant_id, id) [ name: 'uq_sales_order_items_tenant_id', unique ]
+		(tenant_id, sales_order_id, billing_status) [ name: 'idx_sales_order_items_status' ]
+	}
+
+	Note: 'Immutable commercial snapshot copied from an accepted quotation item.'
+}
+
+Table sales_orders [headercolor: #b45309] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()` ]
+	tenant_id bigint [ not null, note: 'Verified SaaS isolation boundary.' ]
+	quotation_id bigint [ not null, unique ]
+	client_id bigint [ not null ]
+	matter_id bigint
+	order_date date [ not null ]
+	currency varchar(3) [ not null, default: 'THB' ]
+	subtotal "numeric(12,2)" [ not null, default: 0 ]
+	discount_amount "numeric(12,2)" [ not null, default: 0 ]
+	tax_amount "numeric(12,2)" [ not null, default: 0 ]
+	total_amount "numeric(12,2)" [ not null, default: 0 ]
+	status text [ not null, default: 'active' ]
+	created_by_tenant_user_id bigint
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_sales_orders_tenant_id', unique ]
+		(tenant_id, client_id, order_date) [ name: 'idx_sales_orders_client' ]
+		(tenant_id, matter_id, status) [ name: 'idx_sales_orders_matter' ]
+	}
+
+	Note: 'Accepted quotation converted into a commercial order that may be billed through multiple invoices.'
+}
+
+Table clients [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	client_number text [ not null ]
+	email varchar(254)
+
+	Note: 'External reference from the clients module. Open that module view for all columns.'
+}
+
+Table documents [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	document_number text [ note: 'Nullable until the per-tenant numbering policy in DEV-147/170 is approved.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the documents module. Open that module view for all columns.'
+}
+
+Table matters [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	matter_number text [ not null, note: 'Allocated atomically from tenant_number_sequences where sequence_key = ''matter''.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the matters module. Open that module view for all columns.'
+}
+
+Table quotation_items [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+
+	Note: 'External reference from the quotation_items module. Open that module view for all columns.'
+}
+
+Table quotation_milestones [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	title varchar(150) [ not null ]
+
+	Note: 'External reference from the quotation_milestones module. Open that module view for all columns.'
+}
+
+Table quotations [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	quotation_number text [ not null, note: 'Allocated atomically from tenant_number_sequences where sequence_key = ''quotation''.' ]
+
+	Note: 'External reference from the quotations module. Open that module view for all columns.'
+}
+
+Table tasks [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	title text [ not null ]
+
+	Note: 'External reference from the tasks module. Open that module view for all columns.'
+}
+
+Table tenant_users [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+
+	Note: 'External reference from the tenant_users module. Open that module view for all columns.'
+}
+
+Table tenants [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+	slug text [ not null, unique ]
+	name text [ not null ]
+
+	Note: 'External reference from the tenants module. Open that module view for all columns.'
+}
+
+Table time_entries [headercolor: #94a3b8] {
+	id bigint [ pk, increment, not null, note: 'Internal database key; never expose this sequential value through the public API.' ]
+	public_id uuid [ not null, unique, default: `uuidv7()`, note: 'Stable opaque identifier exposed through APIs and URLs.' ]
+
+	Note: 'External reference from the time_entries module. Open that module view for all columns.'
+}
+
+Ref fk_sales_orders_quotation_id {
+	sales_orders.quotation_id > quotations.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_client_id {
+	sales_orders.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_matter_id {
+	sales_orders.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_orders_created_by_tenant_user_id {
+	sales_orders.created_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_sales_order_items_sales_order_id {
+	sales_order_items.sales_order_id > sales_orders.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_sales_order_items_quotation_item_id {
+	sales_order_items.quotation_item_id > quotation_items.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_billing_schedules_sales_order_id {
+	billing_schedules.sales_order_id > sales_orders.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_billing_schedules_quotation_milestone_id {
+	billing_schedules.quotation_milestone_id > quotation_milestones.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_sales_order_id {
+	invoices.sales_order_id > sales_orders.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_client_id {
+	invoices.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_matter_id {
+	invoices.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_document_id {
+	invoices.document_id > documents.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoices_created_by_tenant_user_id {
+	invoices.created_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_invoice_items_invoice_id {
+	invoice_items.invoice_id > invoices.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_items_sales_order_item_id {
+	invoice_items.sales_order_item_id > sales_order_items.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_items_time_entry_id {
+	invoice_items.time_entry_id > time_entries.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_items_matter_expense_id {
+	invoice_items.matter_expense_id > matter_expenses.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_adjustments_invoice_id {
+	invoice_adjustments.invoice_id > invoices.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_adjustments_requested_by_tenant_user_id {
+	invoice_adjustments.requested_by_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_invoice_adjustments_decided_by_tenant_user_id {
+	invoice_adjustments.decided_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_payments_client_id {
+	payments.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payments_matter_id {
+	payments.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payments_recorded_by_tenant_user_id {
+	payments.recorded_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_payment_allocations_payment_id {
+	payment_allocations.payment_id > payments.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payment_allocations_invoice_id {
+	payment_allocations.invoice_id > invoices.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payment_allocations_allocated_by_tenant_user_id {
+	payment_allocations.allocated_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_client_deposits_client_id {
+	client_deposits.client_id > clients.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_client_deposits_matter_id {
+	client_deposits.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_client_deposits_created_by_tenant_user_id {
+	client_deposits.created_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_deposit_transactions_client_deposit_id {
+	deposit_transactions.client_deposit_id > client_deposits.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_transactions_payment_id {
+	deposit_transactions.payment_id > payments.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_transactions_invoice_id {
+	deposit_transactions.invoice_id > invoices.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_transactions_actor_tenant_user_id {
+	deposit_transactions.actor_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_refund_requests_client_deposit_id {
+	deposit_refund_requests.client_deposit_id > client_deposits.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_refund_requests_requested_by_tenant_user_id {
+	deposit_refund_requests.requested_by_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_deposit_refund_requests_decided_by_tenant_user_id {
+	deposit_refund_requests.decided_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_payment_refund_requests_payment_id {
+	payment_refund_requests.payment_id > payments.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payment_refund_requests_requested_by_tenant_user_id {
+	payment_refund_requests.requested_by_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_payment_refund_requests_decided_by_tenant_user_id {
+	payment_refund_requests.decided_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_billing_documents_invoice_id {
+	billing_documents.invoice_id > invoices.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_billing_documents_payment_id {
+	billing_documents.payment_id > payments.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_billing_documents_document_id {
+	billing_documents.document_id > documents.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_billing_documents_issued_by_tenant_user_id {
+	billing_documents.issued_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_matter_expenses_matter_id {
+	matter_expenses.matter_id > matters.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_matter_expenses_task_id {
+	matter_expenses.task_id > tasks.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_matter_expenses_incurred_by_tenant_user_id {
+	matter_expenses.incurred_by_tenant_user_id > tenant_users.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_matter_expenses_receipt_document_id {
+	matter_expenses.receipt_document_id > documents.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_matter_expenses_approved_by_tenant_user_id {
+	matter_expenses.approved_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}
+
+Ref fk_matter_expenses_created_by_tenant_user_id {
+	matter_expenses.created_by_tenant_user_id > tenant_users.id [ delete: set null, update: no action ]
+}

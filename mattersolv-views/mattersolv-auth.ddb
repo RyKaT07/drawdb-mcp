@@ -1,0 +1,880 @@
+{
+  "title": "MatterSolv — Django Authentication",
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "UPSrpgagEvwD2eTmp0yTO",
+      "name": "auth_group",
+      "x": 100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "WJMYA9iXmd1kDWnAOuKpr",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "edc68361-ea9f-4d00-887b-991ef327935e",
+          "name": "name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 150
+        }
+      ],
+      "comment": "ตาราง authentication ที่ Django framework เป็นเจ้าของและสร้างด้วย Django migrations โดย MatterSolv สร้าง group แยกตาม role ของแต่ละ tenant และตั้งชื่อภายในเป็น <tenant_uuid>:<role_code>",
+      "indices": [],
+      "color": "#7c3aed"
+    },
+    {
+      "id": "yI2CEaU8dRW3DjSTpmdy3",
+      "name": "auth_group_permissions",
+      "x": 390,
+      "y": 300,
+      "fields": [
+        {
+          "id": "z30TKuQNF9rDfq1DqY6Mf",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bdmPi1_lU09BxMUqXxN1o",
+          "name": "group_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "tijmzbF6610ihpjOFWcia",
+          "name": "permission_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "ตาราง many-to-many ระหว่าง auth_group กับ auth_permission ที่ Django framework เป็นเจ้าของและสร้างด้วย Django migrations",
+      "indices": [
+        {
+          "name": "uq_auth_group_permissions_group_permission",
+          "fields": [
+            "group_id",
+            "permission_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_auth_group_permissions_permission",
+          "fields": [
+            "permission_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#7c3aed"
+    },
+    {
+      "id": "_tzM64sBqbmorVxdTU6sA",
+      "name": "auth_permission",
+      "x": 680,
+      "y": 300,
+      "fields": [
+        {
+          "id": "bcCqRKUWGlTmHbme-xVDm",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4418bbdc-3676-4639-ad05-0756f9a42c85",
+          "name": "name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "152a2ad7-9f61-4d4b-94a3-e666bf1a3dd8",
+          "name": "content_type_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "b1307060-7a5e-4f59-ace8-346680abcc05",
+          "name": "codename",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        }
+      ],
+      "comment": "บัญชี permission ที่ Django framework เป็นเจ้าของ สร้างจาก model permissions และ Meta.permissions ด้วย Django migrations",
+      "indices": [
+        {
+          "name": "uq_auth_permission_content_type_codename",
+          "fields": [
+            "content_type_id",
+            "codename"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_auth_permission_content_type",
+          "fields": [
+            "content_type_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#7c3aed"
+    },
+    {
+      "id": "LLVjEYEdfl3MTj8FCs9UG",
+      "name": "auth_user",
+      "x": 970,
+      "y": 300,
+      "fields": [
+        {
+          "id": "4xiSHOMIGaLCNYD6GwJ8t",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "941289d3-caba-46b5-b14a-33806f88693d",
+          "name": "password",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 128
+        },
+        {
+          "id": "6aa1fa74-1d4b-49e1-a881-fb25ebd7dfbd",
+          "name": "last_login",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "dd78b8cd-242c-4679-9bca-ffbf5bf5d16d",
+          "name": "is_superuser",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "f7e2ced2-88aa-49f8-ad65-995e63752b35",
+          "name": "username",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "username = lower(btrim(username))",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "73802440-436a-4fc4-ac5f-a6c94acc2122",
+          "name": "first_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "a8ccd94f-6e0c-4df8-8989-e8e8867a17a1",
+          "name": "last_name",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 150
+        },
+        {
+          "id": "4a50d781-551b-4263-836e-4c92f8578f6a",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "email = username",
+          "comment": "",
+          "size": 254
+        },
+        {
+          "id": "52f83b64-5616-43f3-8dd7-94660a7dcfbc",
+          "name": "is_staff",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4d0aca74-5829-47c7-b298-9b52010afbc9",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "54e71d74-fb32-4f26-a295-e32eaaa28a0f",
+          "name": "date_joined",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "ตาราง authentication ที่ Django framework เป็นเจ้าของ สร้างและดูแลด้วย Django migrations โดยแสดงใน diagram เพื่อเป็นปลายทางของ foreign key เท่านั้น",
+      "indices": [
+        {
+          "name": "idx_auth_user_is_active",
+          "fields": [
+            "is_active"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#2563eb"
+    },
+    {
+      "id": "66b6c07b-c43b-4d5b-9c23-9b55da67032d",
+      "name": "auth_user_groups",
+      "x": 100,
+      "y": 834,
+      "fields": [
+        {
+          "id": "041512f8-2200-41ca-8abf-2ac9550775b6",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "cb9c36af-ff8d-4f90-9182-5b3f53ab22d2",
+          "name": "user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "412927e3-c748-43ba-a969-c785df101127",
+          "name": "group_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "ตาราง user-group ระดับ global ที่ Django framework เป็นเจ้าของ สงวนไว้สำหรับ group ระดับระบบและห้ามกำหนด role ระดับ tenant ที่นี่",
+      "indices": [
+        {
+          "name": "uq_auth_user_groups_user_group",
+          "fields": [
+            "user_id",
+            "group_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_auth_user_groups_group",
+          "fields": [
+            "group_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#334155"
+    },
+    {
+      "id": "5c61748a-dcb4-4dae-80fe-ddad0a82190f",
+      "name": "auth_user_user_permissions",
+      "x": 390,
+      "y": 834,
+      "fields": [
+        {
+          "id": "aab75999-7589-4402-95dd-597b7c4c256d",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "b8d88b37-31c6-4b05-ad4c-417794a9a3b2",
+          "name": "user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "83eb3ddd-0b75-4c47-a7c1-ef00e4ed0134",
+          "name": "permission_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "ตาราง direct permission ระดับ global ที่ Django framework เป็นเจ้าของ สงวนไว้สำหรับ permission ระดับระบบและห้ามให้ permission ระดับ tenant ที่นี่",
+      "indices": [
+        {
+          "name": "uq_auth_user_permissions_user_permission",
+          "fields": [
+            "user_id",
+            "permission_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_auth_user_permissions_permission",
+          "fields": [
+            "permission_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#334155"
+    },
+    {
+      "id": "ffab4861-7fc5-40b7-9e76-a91d3f4410a3",
+      "name": "django_content_type",
+      "x": 680,
+      "y": 834,
+      "fields": [
+        {
+          "id": "2b681d0b-6739-43c6-baa5-37ead77e0531",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "e294c188-ee76-4269-9fbc-d715dda88692",
+          "name": "app_label",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        },
+        {
+          "id": "95e05eae-7038-49a9-98c2-623f709cdb79",
+          "name": "model",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 100
+        }
+      ],
+      "comment": "ตาราง content type ที่ Django framework เป็นเจ้าของ สร้างและดูแลด้วย Django migrations",
+      "indices": [
+        {
+          "name": "uq_django_content_type_app_model",
+          "fields": [
+            "app_label",
+            "model"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#334155"
+    },
+    {
+      "id": "0011fcc8-f367-4a58-99e9-849ee97a6294",
+      "name": "user_profiles",
+      "x": 970,
+      "y": 834,
+      "fields": [
+        {
+          "id": "01f0964c-d5eb-484d-a5e6-55976e275c7e",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "48976684-dc33-4e20-8c92-063d75fa3346",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "ef7e4d41-70a2-48e2-9e93-9183a0f2fd29",
+          "name": "user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "90dde15d-3e64-4333-b77e-7b0e518d9dc2",
+          "name": "display_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9cb5ed53-aff2-4aa0-a7ae-e637809a0530",
+          "name": "phone",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "e89a0ea9-c772-41f6-84d1-8af381ec7062",
+          "name": "email_verified_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "a63af9e5-402a-4537-bc32-398c9c456db6",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "f4e09719-70c7-4bc6-9746-334d75e3b35b",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "ข้อมูล profile ที่ MatterSolv ขยายจาก Default Django User โดย credentials และสถานะเปิดใช้งานระดับระบบยังคงอยู่ใน auth_user",
+      "indices": [],
+      "color": "#334155"
+    },
+    {
+      "id": "EIt8WECuYSHn6OWablvmi",
+      "name": "tenant_users",
+      "x": 100,
+      "y": 1400,
+      "fields": [
+        {
+          "id": "TIdekZpmecw36SXXW1v_B",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "2b085469-4405-4754-96a8-e6d8f3a4f336",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "obz7Bz2eNUWAFvfMYGysy",
+          "name": "user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenant_users module. Open that module view for all columns.",
+      "indices": [
+        {
+          "name": "idx_tenant_users_user",
+          "fields": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "WSJW9wPQZpYv8OGoOKob4",
+      "name": "tenants",
+      "x": 390,
+      "y": 1400,
+      "fields": [
+        {
+          "id": "QjhdpnU_DdJkKQUu2c_Sv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "bba3cf31-c573-45f2-b754-916ffdbcd70a",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "shtfACgvXzISDOZzTcWcO",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug = lower(slug)",
+          "comment": ""
+        },
+        {
+          "id": "s9dvJZdqCbceU4wBnfar2",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenants module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "HUVtA9rehvDg6pT4-BRgw",
+      "name": "fk_tenant_users_user_id",
+      "startTableId": "EIt8WECuYSHn6OWablvmi",
+      "startFieldId": "obz7Bz2eNUWAFvfMYGysy",
+      "endTableId": "LLVjEYEdfl3MTj8FCs9UG",
+      "endFieldId": "4xiSHOMIGaLCNYD6GwJ8t",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "ieP1JUiJoNvqOoWaLWYUL",
+      "name": "fk_auth_group_permissions_group_id",
+      "startTableId": "yI2CEaU8dRW3DjSTpmdy3",
+      "startFieldId": "bdmPi1_lU09BxMUqXxN1o",
+      "endTableId": "UPSrpgagEvwD2eTmp0yTO",
+      "endFieldId": "WJMYA9iXmd1kDWnAOuKpr",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "FSpX4xGHhOC187h01t5c2",
+      "name": "fk_auth_group_permissions_permission_id",
+      "startTableId": "yI2CEaU8dRW3DjSTpmdy3",
+      "startFieldId": "tijmzbF6610ihpjOFWcia",
+      "endTableId": "_tzM64sBqbmorVxdTU6sA",
+      "endFieldId": "bcCqRKUWGlTmHbme-xVDm",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "bb41a2cb-46f6-47c7-89ae-9c27325522d6",
+      "name": "fk_auth_permission_content_type_id",
+      "startTableId": "_tzM64sBqbmorVxdTU6sA",
+      "startFieldId": "152a2ad7-9f61-4d4b-94a3-e666bf1a3dd8",
+      "endTableId": "ffab4861-7fc5-40b7-9e76-a91d3f4410a3",
+      "endFieldId": "2b681d0b-6739-43c6-baa5-37ead77e0531",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "6dbe292c-b0f8-4033-adba-b9b7e6156ba5",
+      "name": "fk_user_profiles_user_id",
+      "startTableId": "0011fcc8-f367-4a58-99e9-849ee97a6294",
+      "startFieldId": "ef7e4d41-70a2-48e2-9e93-9183a0f2fd29",
+      "endTableId": "LLVjEYEdfl3MTj8FCs9UG",
+      "endFieldId": "4xiSHOMIGaLCNYD6GwJ8t",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "40d78841-c48a-4b64-8222-72aa211bbf28",
+      "name": "fk_auth_user_groups_user_id",
+      "startTableId": "66b6c07b-c43b-4d5b-9c23-9b55da67032d",
+      "startFieldId": "cb9c36af-ff8d-4f90-9182-5b3f53ab22d2",
+      "endTableId": "LLVjEYEdfl3MTj8FCs9UG",
+      "endFieldId": "4xiSHOMIGaLCNYD6GwJ8t",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "191d3a4e-f1e8-44db-935d-cfb2b6fb9fc4",
+      "name": "fk_auth_user_groups_group_id",
+      "startTableId": "66b6c07b-c43b-4d5b-9c23-9b55da67032d",
+      "startFieldId": "412927e3-c748-43ba-a969-c785df101127",
+      "endTableId": "UPSrpgagEvwD2eTmp0yTO",
+      "endFieldId": "WJMYA9iXmd1kDWnAOuKpr",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "6a300035-2f89-4a1b-8437-4d4c58cfebc3",
+      "name": "fk_auth_user_permissions_user_id",
+      "startTableId": "5c61748a-dcb4-4dae-80fe-ddad0a82190f",
+      "startFieldId": "b8d88b37-31c6-4b05-ad4c-417794a9a3b2",
+      "endTableId": "LLVjEYEdfl3MTj8FCs9UG",
+      "endFieldId": "4xiSHOMIGaLCNYD6GwJ8t",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "4065cffb-6428-41b8-96e3-fd898b47b3bf",
+      "name": "fk_auth_user_permissions_permission_id",
+      "startTableId": "5c61748a-dcb4-4dae-80fe-ddad0a82190f",
+      "startFieldId": "83eb3ddd-0b75-4c47-a7c1-ef00e4ed0134",
+      "endTableId": "_tzM64sBqbmorVxdTU6sA",
+      "endFieldId": "bcCqRKUWGlTmHbme-xVDm",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "title": "วิธีอ่านมุมมอง Django Authentication",
+      "content": "• ตารางสีของโมดูลแสดงคอลัมน์ครบถ้วน\n• ตารางสีเทาเป็น External Reference และแสดงเฉพาะคอลัมน์สำคัญ\n• ซ่อนเส้น tenant_id และ created_by/updated_by ที่ซ้ำ เพื่อให้เห็น Business Relationship ชัดขึ้น\n• Foreign Key ทั้งหมดยังคงอยู่ใน mattersolv-phase0.ddb ซึ่งเป็น Full ER",
+      "x": 30,
+      "y": 25,
+      "color": "#fef3c7",
+      "width": 1160,
+      "height": 178
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Django Authentication",
+      "x": 30,
+      "y": 230,
+      "width": 1210,
+      "height": 1020,
+      "color": "#dbeafe"
+    },
+    {
+      "id": 1,
+      "name": "External References",
+      "x": 30,
+      "y": 1330,
+      "width": 630,
+      "height": 342,
+      "color": "#f1f5f9"
+    }
+  ]
+}

@@ -1,0 +1,1528 @@
+{
+  "title": "MatterSolv — Calendar",
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "10WbE5YJ_wbEakZ64jnAq",
+      "name": "calendar_availability_rules",
+      "x": 100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "J_Y3Nn7d3kIoU34H5wiwH",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "0bwdwPGpmAX0pfSaZbNQ0",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "m8OLv2h85AuZSsZn0q2y0",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "U7n7i0m9toHdRoIyujPJ4",
+          "name": "tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "vpFU17SXYLa6MzSWLO_xv",
+          "name": "weekday",
+          "type": "SMALLINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "weekday BETWEEN 1 AND 7",
+          "comment": ""
+        },
+        {
+          "id": "mfem7Q-TUpZ5_KA6baUe0",
+          "name": "starts_at",
+          "type": "TIME",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "GHGMrXs2QCUDVf05ys1s2",
+          "name": "ends_at",
+          "type": "TIME",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "ends_at > starts_at",
+          "comment": ""
+        },
+        {
+          "id": "LVq-f7b7zUga5q7mCWPnc",
+          "name": "timezone",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "1wWLic5ItDgYXH1F4k5nZ",
+          "name": "effective_from",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4CLBRq9TKKXVloLnSSf83",
+          "name": "effective_to",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "effective_to IS NULL OR effective_to >= effective_from",
+          "comment": ""
+        },
+        {
+          "id": "jYFaKf0Q1wuaEaekez5Ui",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ImiGWWXkGc3GFO7XHKhlQ",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9lmb1sUEswRSlxnpF_3Xv",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Recurring working availability for a tenant member. Leave and one-off exceptions remain owned by their source modules.",
+      "indices": [
+        {
+          "name": "uq_calendar_availability_rules_slot",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id",
+            "weekday",
+            "starts_at",
+            "effective_from"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_calendar_availability_rules_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_calendar_availability_rules_member",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id",
+            "is_active"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "bLLO4ooiOM_-yXGPyfzBk",
+      "name": "calendar_event_attachments",
+      "x": 390,
+      "y": 300,
+      "fields": [
+        {
+          "id": "143iu1VXDMJeBCtT2Ih4p",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "iWqbRbK-HUjG3J4Toi0Lw",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "oazaBrlp-0dj3bUHa_b0e",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "TWyhCa5sr3yBhbqmkrku5",
+          "name": "calendar_event_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "E8M2lIik01PipWRM30awa",
+          "name": "file_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(file_name) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "Js3XXcUTh52Mzfa1tgGCm",
+          "name": "storage_object_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "46PwQ_TuvaZdR0LAncQS0",
+          "name": "content_type",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "utcWkbOUORs8PZI_DMzbP",
+          "name": "size_bytes",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "size_bytes >= 0",
+          "comment": ""
+        },
+        {
+          "id": "YT3T8pzvKy6MWs2LPH7da",
+          "name": "uploaded_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "d02ybEaZqu-8VqyWR1c5p",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "jJ2a_kmW35t6E4ksprqmc",
+          "name": "document_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional managed Document; raw Cloud Storage metadata remains for direct attachments."
+        }
+      ],
+      "comment": "Cloud Storage object metadata attached directly to a Calendar-owned event.",
+      "indices": [
+        {
+          "name": "uq_calendar_event_attachments_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_calendar_event_attachments_tenant_event",
+          "fields": [
+            "tenant_id",
+            "calendar_event_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "xfKslA08hzCsHDBrNok-U",
+      "name": "calendar_event_participants",
+      "x": 680,
+      "y": 300,
+      "fields": [
+        {
+          "id": "gdviU2bnyro9gTyCxm16I",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "gUq0Ln9rVZKmz661e3s-m",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "7EQO25ueF7UpHfgPmH6OA",
+          "name": "calendar_event_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qvg1ZCzhkU_DWi0qlP4iQ",
+          "name": "tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "-peDUnaIZ7GCuum2yMyYM",
+          "name": "is_organizer",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9aM-j0MqHRiB67-YZg79J",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Internal team members whose calendars should show the event and participate in conflict checks.",
+      "indices": [
+        {
+          "name": "uq_calendar_event_participants_member",
+          "fields": [
+            "calendar_event_id",
+            "tenant_user_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_calendar_event_participants_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_calendar_event_participants_member",
+          "fields": [
+            "tenant_id",
+            "tenant_user_id",
+            "calendar_event_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "jeJjnOcMdl78OS_dDsBuQ",
+      "name": "calendar_event_reminders",
+      "x": 100,
+      "y": 906,
+      "fields": [
+        {
+          "id": "HHFHrJlWOS0ATWau_qagV",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "YLC-kwP-OxeHwgkMb6-p4",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "LAfen8UyZbBXmzHgFJKgt",
+          "name": "calendar_event_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QbIaztZPyg7Iw0yHVaKua",
+          "name": "channel",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "channel IN ('email','line','sms')",
+          "comment": ""
+        },
+        {
+          "id": "X0BZTO2hFowLgVSyDgAn9",
+          "name": "minutes_before",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "minutes_before >= 0",
+          "comment": ""
+        },
+        {
+          "id": "kNFpJGJA8SGsPyJwOlFoy",
+          "name": "is_enabled",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "3WfKHoHQqBPW1N-doUei-",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "E60RNK23jyvpiWs1flkSp",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Reminder schedule. Delivery attempts belong in a separate notification-delivery event stream.",
+      "indices": [
+        {
+          "name": "uq_calendar_event_reminders_schedule",
+          "fields": [
+            "calendar_event_id",
+            "channel",
+            "minutes_before"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_calendar_event_reminders_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_calendar_event_reminders_tenant_event",
+          "fields": [
+            "tenant_id",
+            "calendar_event_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "-MBKqiIQTDHX9WM6FOhVv",
+      "name": "calendar_events",
+      "x": 390,
+      "y": 906,
+      "fields": [
+        {
+          "id": "14BYLA-uWQDe2gihvMR93",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "4lpca7oroHfThQprTNqI5",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "-7IcbGVOdLuma0pmtqlGx",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "2CTRZG8SDe-3RzVT1c_3V",
+          "name": "owner_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Owner of the personal calendar entry."
+        },
+        {
+          "id": "PdG0RkTkLdBuiqvQF-LyJ",
+          "name": "created_by_tenant_user_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Nullable only for system-created entries; provenance is preserved in audit_events."
+        },
+        {
+          "id": "s29ROpHiUtILnkMZIAGKd",
+          "name": "client_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional linked client."
+        },
+        {
+          "id": "EJhqatrN6CW0Ag04VuKFI",
+          "name": "matter_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Optional linked Matter; composite tenant FK required in migration."
+        },
+        {
+          "id": "ughsagzH10_I8e7uVI2r7",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "8Cwktm089tnEvRdiKkaGp",
+          "name": "event_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Open vocabulary such as meeting, court_hearing, document_filing, or focus_time."
+        },
+        {
+          "id": "vPpkkOCeDtq0ykH9v_U1E",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fsQxerRpYS-A33EaXFIG9",
+          "name": "location",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "L5eI70knNqkvMMZbCU_F0",
+          "name": "starts_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "GMcFortrEvk-MT14OWlYH",
+          "name": "ends_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "ends_at > starts_at",
+          "comment": ""
+        },
+        {
+          "id": "-cdZOUu1imCUJaGU7oFIh",
+          "name": "timezone",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "IANA timezone used to expand recurring events without shifting local wall-clock time."
+        },
+        {
+          "id": "FV1Jl0EDEQ_BJI4Zy1K5V",
+          "name": "is_all_day",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "l4E4app1UFUHF4Vh2DFIL",
+          "name": "is_private",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "j8UIOekw3n3f6_kltADus",
+          "name": "busy_status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "busy",
+          "check": "busy_status IN ('free','busy')",
+          "comment": "Only busy events participate in overlap warnings; overlaps are not rejected by a database constraint."
+        },
+        {
+          "id": "1CwgwUlsAAwSI2Kwj0wG5",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "scheduled",
+          "check": "status IN ('scheduled','completed','postponed','cancelled') AND ((status = 'cancelled') = (cancelled_at IS NOT NULL))",
+          "comment": ""
+        },
+        {
+          "id": "yjE7Z5d3bZIl1lIMU67ir",
+          "name": "cancelled_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "_PzZgOrhBd8uVEboKAGzF",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "nqiNg_oTvUeY9f0AsXoek",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "Appointments owned by Calendar. Task due dates and Matter milestones are projected read-only by the service and are not copied into this table.",
+      "indices": [
+        {
+          "name": "uq_calendar_events_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_calendar_events_tenant_range",
+          "fields": [
+            "tenant_id",
+            "starts_at",
+            "ends_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_calendar_events_owner_range",
+          "fields": [
+            "tenant_id",
+            "owner_tenant_user_id",
+            "starts_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_calendar_events_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_calendar_events_tenant_client",
+          "fields": [
+            "tenant_id",
+            "client_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_calendar_events_tenant_matter",
+          "fields": [
+            "tenant_id",
+            "matter_id"
+          ],
+          "unique": false
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "FUKkQUIEzoYIgNbujLpBj",
+      "name": "calendar_recurrence_rules",
+      "x": 680,
+      "y": 906,
+      "fields": [
+        {
+          "id": "4RnmGI9a8IR_wIs9mAZYj",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "1HMAKFeb6HWpVDGletRx-",
+          "name": "tenant_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Verified SaaS isolation boundary; resolve it from an active server-side membership."
+        },
+        {
+          "id": "0xAjsujntLmSwS-rX5it8",
+          "name": "calendar_event_id",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ZhLZyD-FC5ck4C6_IKRIt",
+          "name": "frequency",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "frequency IN ('daily','weekly','monthly')",
+          "comment": ""
+        },
+        {
+          "id": "A31Wcg0jUcJ30T_K2dJTS",
+          "name": "interval",
+          "type": "SMALLINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "interval BETWEEN 1 AND 99",
+          "comment": ""
+        },
+        {
+          "id": "BGZKZXCXos59cWABR5MK_",
+          "name": "by_weekdays",
+          "type": "SMALLINT[]",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "{}",
+          "check": "",
+          "comment": "ISO weekday numbers 1..7; used for weekly recurrence."
+        },
+        {
+          "id": "5Om6W68cdzbDMGElGAMtB",
+          "name": "day_of_month",
+          "type": "SMALLINT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "day_of_month IS NULL OR day_of_month BETWEEN 1 AND 31",
+          "comment": ""
+        },
+        {
+          "id": "TCOweg0C5b4BTuZ9T3CCS",
+          "name": "end_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "never",
+          "check": "end_type IN ('never','on_date','after_count')",
+          "comment": ""
+        },
+        {
+          "id": "x34L0CvylBwWdXIgBNc16",
+          "name": "ends_on",
+          "type": "DATE",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DSGd7awLAwOF4CvyotMmB",
+          "name": "occurrence_count",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "occurrence_count IS NULL OR occurrence_count > 0",
+          "comment": ""
+        },
+        {
+          "id": "phryXf18n0puLkL0j_sxr",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4mMKtQjrCjQlm1Ji_xqGW",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "One recurrence rule per event series. The current requirement edits the whole series, so occurrences are expanded rather than stored as editable child events.",
+      "indices": [
+        {
+          "name": "uq_calendar_recurrence_rules_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        }
+      ],
+      "color": "#0891b2"
+    },
+    {
+      "id": "TTbLrrXs3tRXgdPZqZ6fl",
+      "name": "clients",
+      "x": 100,
+      "y": 1940,
+      "fields": [
+        {
+          "id": "yZ0QohvpgRHx-4E4C7xyJ",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "qSJ-D0hBCymWnFWGFLlON",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "kAZuZkuJECOUKt42OjRi5",
+          "name": "client_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(client_number) <> ''",
+          "comment": ""
+        },
+        {
+          "id": "DFA7yiIRij0cY_4v3fXy4",
+          "name": "email",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "",
+          "size": 254
+        }
+      ],
+      "comment": "External reference from the clients module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "SMYBMifOyNSd60CRDXUJD",
+      "name": "documents",
+      "x": 390,
+      "y": 1940,
+      "fields": [
+        {
+          "id": "Kbtj1pUXZdjSEdHvkKJU2",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "QJFiac82tJq89kl_Thk8u",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "huVzD7aMZ_sWtZeBSDTvk",
+          "name": "document_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Nullable until the per-tenant numbering policy in DEV-147/170 is approved."
+        },
+        {
+          "id": "M-VJ0OvgvIWspWY_1nJPg",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the documents module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "HIOtW_2GjzGkppym4hf7K",
+      "name": "matters",
+      "x": 680,
+      "y": 1940,
+      "fields": [
+        {
+          "id": "sVuLagPQll1O8c1YEKsR7",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "BtYaDAHzKPa8p8pvpAy92",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "mm1uT_6-2AkV4CBe2pehW",
+          "name": "matter_number",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(matter_number) <> ''",
+          "comment": "Allocated atomically from tenant_number_sequences where sequence_key = 'matter'."
+        },
+        {
+          "id": "Wxal7KaZYASPRKVhf12K3",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "btrim(title) <> ''",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the matters module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "EIt8WECuYSHn6OWablvmi",
+      "name": "tenant_users",
+      "x": 970,
+      "y": 1940,
+      "fields": [
+        {
+          "id": "TIdekZpmecw36SXXW1v_B",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "2b085469-4405-4754-96a8-e6d8f3a4f336",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        }
+      ],
+      "comment": "External reference from the tenant_users module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    },
+    {
+      "id": "WSJW9wPQZpYv8OGoOKob4",
+      "name": "tenants",
+      "x": 1260,
+      "y": 1940,
+      "fields": [
+        {
+          "id": "QjhdpnU_DdJkKQUu2c_Sv",
+          "name": "id",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "Internal database key; never expose this sequential value through the public API."
+        },
+        {
+          "id": "bba3cf31-c573-45f2-b754-916ffdbcd70a",
+          "name": "public_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "uuidv7()",
+          "check": "",
+          "comment": "Stable opaque identifier exposed through APIs and URLs."
+        },
+        {
+          "id": "shtfACgvXzISDOZzTcWcO",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug = lower(slug)",
+          "comment": ""
+        },
+        {
+          "id": "s9dvJZdqCbceU4wBnfar2",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "comment": "External reference from the tenants module. Open that module view for all columns.",
+      "indices": [],
+      "color": "#94a3b8",
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "TzEt9t26PGr6ATE290Hth",
+      "name": "fk_calendar_events_owner_tenant_user_id",
+      "startTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "startFieldId": "2CTRZG8SDe-3RzVT1c_3V",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "Gg_3pFtdfb78DrvjCWTjL",
+      "name": "fk_calendar_events_created_by_tenant_user_id",
+      "startTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "startFieldId": "PdG0RkTkLdBuiqvQF-LyJ",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "1bMcL5oFsHKaCPlldOdIC",
+      "name": "fk_calendar_events_client_id",
+      "startTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "startFieldId": "s29ROpHiUtILnkMZIAGKd",
+      "endTableId": "TTbLrrXs3tRXgdPZqZ6fl",
+      "endFieldId": "yZ0QohvpgRHx-4E4C7xyJ",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "DFEzB36KeK_xPVMqcFWt3",
+      "name": "fk_calendar_event_participants_calendar_event_id",
+      "startTableId": "xfKslA08hzCsHDBrNok-U",
+      "startFieldId": "7EQO25ueF7UpHfgPmH6OA",
+      "endTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "endFieldId": "14BYLA-uWQDe2gihvMR93",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "nIcOHd0802fTMCocRdsoS",
+      "name": "fk_calendar_event_participants_tenant_user_id",
+      "startTableId": "xfKslA08hzCsHDBrNok-U",
+      "startFieldId": "qvg1ZCzhkU_DWi0qlP4iQ",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "QBlgKsAfB-uO1W_NJSqAQ",
+      "name": "fk_calendar_event_reminders_calendar_event_id",
+      "startTableId": "jeJjnOcMdl78OS_dDsBuQ",
+      "startFieldId": "LAfen8UyZbBXmzHgFJKgt",
+      "endTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "endFieldId": "14BYLA-uWQDe2gihvMR93",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "1egRPQx7fzmf4EiADfoZp",
+      "name": "fk_calendar_recurrence_rules_calendar_event_id",
+      "startTableId": "FUKkQUIEzoYIgNbujLpBj",
+      "startFieldId": "0xAjsujntLmSwS-rX5it8",
+      "endTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "endFieldId": "14BYLA-uWQDe2gihvMR93",
+      "cardinality": "one_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "K2LfEW7pQFLmfK0xv8FLS",
+      "name": "fk_calendar_event_attachments_calendar_event_id",
+      "startTableId": "bLLO4ooiOM_-yXGPyfzBk",
+      "startFieldId": "TWyhCa5sr3yBhbqmkrku5",
+      "endTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "endFieldId": "14BYLA-uWQDe2gihvMR93",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "mY0GYmsko8szsguUs_6xE",
+      "name": "fk_calendar_event_attachments_uploaded_by_tenant_user_id",
+      "startTableId": "bLLO4ooiOM_-yXGPyfzBk",
+      "startFieldId": "YT3T8pzvKy6MWs2LPH7da",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "NN8UYwrhynPToYLjVv53F",
+      "name": "fk_calendar_availability_rules_tenant_user_id",
+      "startTableId": "10WbE5YJ_wbEakZ64jnAq",
+      "startFieldId": "U7n7i0m9toHdRoIyujPJ4",
+      "endTableId": "EIt8WECuYSHn6OWablvmi",
+      "endFieldId": "TIdekZpmecw36SXXW1v_B",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "bI3LJ5rdVyvzazsP4_uoN",
+      "name": "fk_calendar_events_matter_id",
+      "startTableId": "-MBKqiIQTDHX9WM6FOhVv",
+      "startFieldId": "EJhqatrN6CW0Ag04VuKFI",
+      "endTableId": "HIOtW_2GjzGkppym4hf7K",
+      "endFieldId": "sVuLagPQll1O8c1YEKsR7",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "0rxi_SWjnBglDnKtrr_FN",
+      "name": "fk_calendar_event_attachments_document_id",
+      "startTableId": "bLLO4ooiOM_-yXGPyfzBk",
+      "startFieldId": "jJ2a_kmW35t6E4ksprqmc",
+      "endTableId": "SMYBMifOyNSd60CRDXUJD",
+      "endFieldId": "Kbtj1pUXZdjSEdHvkKJU2",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "title": "วิธีอ่านมุมมอง Calendar",
+      "content": "• ตารางสีของโมดูลแสดงคอลัมน์ครบถ้วน\n• ตารางสีเทาเป็น External Reference และแสดงเฉพาะคอลัมน์สำคัญ\n• ซ่อนเส้น tenant_id และ created_by/updated_by ที่ซ้ำ เพื่อให้เห็น Business Relationship ชัดขึ้น\n• Foreign Key ทั้งหมดยังคงอยู่ใน mattersolv-phase0.ddb ซึ่งเป็น Full ER",
+      "x": 30,
+      "y": 25,
+      "color": "#fef3c7",
+      "width": 1160,
+      "height": 178
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Calendar",
+      "x": 30,
+      "y": 230,
+      "width": 920,
+      "height": 1560,
+      "color": "#cffafe"
+    },
+    {
+      "id": 1,
+      "name": "External References",
+      "x": 30,
+      "y": 1870,
+      "width": 1500,
+      "height": 342,
+      "color": "#f1f5f9"
+    }
+  ]
+}

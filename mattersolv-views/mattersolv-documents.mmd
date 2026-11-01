@@ -1,0 +1,244 @@
+erDiagram
+	document_types }o--|| tenant_users : references
+	document_templates }o--|| document_types : references
+	document_templates ||--|| document_template_versions : references
+	document_templates }o--|| tenant_users : references
+	document_template_versions }o--|| document_templates : references
+	document_template_versions }o--|| tenant_users : references
+	documents }o--|| document_types : references
+	documents }o--|| document_templates : references
+	documents }o--|| matters : references
+	documents }o--|| clients : references
+	documents ||--|| document_versions : references
+	documents }o--|| tenant_users : references
+	documents }o--|| tenant_users : references
+	documents }o--|| tenant_users : references
+	document_versions }o--|| documents : references
+	document_versions }o--|| document_versions : references
+	document_versions }o--|| tenant_users : references
+	document_workflow_requests }o--|| documents : references
+	document_workflow_requests }o--|| document_versions : references
+	document_workflow_requests }o--|| tenant_users : references
+	document_workflow_requests }o--|| tenant_users : references
+	document_signature_requests }o--|| documents : references
+	document_signature_requests }o--|| document_versions : references
+	document_signature_requests }o--|| tenant_users : references
+	document_signature_requests }o--|| client_contacts : references
+	document_access_grants }o--|| documents : references
+	document_access_grants }o--|| tenant_users : references
+	document_access_grants }o--|| client_contacts : references
+	document_access_grants }o--|| tenant_users : references
+	document_generation_runs }o--|| documents : references
+	document_generation_runs }o--|| document_template_versions : references
+	document_generation_runs }o--|| tenant_users : references
+	document_generation_runs }o--|| document_versions : references
+	quotations }o--|| document_templates : references
+	quotations }o--|| documents : references
+
+	document_access_grants {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		TEXT principal_type
+		BIGINT tenant_user_id
+		BIGINT client_contact_id
+		VARCHAR(254) external_email
+		TEXT access_level
+		TEXT token_hash
+		TIMESTAMPTZ expires_at
+		BIGINT granted_by_tenant_user_id
+		TIMESTAMPTZ revoked_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_generation_runs {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT template_version_id
+		BIGINT requested_by_tenant_user_id
+		JSONB input_data
+		TEXT status
+		BIGINT output_document_version_id
+		TEXT error_message
+		TIMESTAMPTZ started_at
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ created_at
+	}
+
+	document_signature_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT document_version_id
+		TEXT signer_type
+		BIGINT signer_tenant_user_id
+		BIGINT signer_client_contact_id
+		TEXT external_signer_name
+		VARCHAR(254) external_signer_email
+		INTEGER signing_order
+		TEXT provider
+		TEXT provider_envelope_id
+		TEXT status
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ viewed_at
+		TIMESTAMPTZ signed_at
+		TIMESTAMPTZ declined_at
+		JSONB signature_evidence
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_template_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_template_id
+		INTEGER version_number
+		TEXT storage_object_key
+		TEXT file_name
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		VARCHAR(64) checksum_sha256
+		JSONB variable_schema
+		JSONB conditional_rules
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	document_templates {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_type_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(200) name
+		TEXT description
+		BIGINT court_id
+		BIGINT court_case_type_id
+		BIGINT current_version_id
+		TEXT status
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_types {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT category
+		BOOLEAN requires_approval
+		BOOLEAN requires_signature
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	document_versions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		INTEGER version_number
+		TEXT storage_object_key
+		TEXT file_name
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		VARCHAR(64) checksum_sha256
+		TEXT source
+		BIGINT restored_from_version_id
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	document_workflow_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT document_id
+		BIGINT document_version_id
+		TEXT workflow_type
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT assigned_to_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT document_number
+		BIGINT document_type_id
+		BIGINT document_template_id
+		BIGINT matter_id
+		BIGINT client_id
+		TEXT title
+		TEXT status
+		BIGINT current_version_id
+		BIGINT owner_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		BOOLEAN is_locked
+		BIGINT locked_by_tenant_user_id
+		TIMESTAMPTZ locked_at
+		BOOLEAN legal_hold
+		DATE retention_until
+		TIMESTAMPTZ archived_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contacts {
+		BIGINT id
+		UUID public_id
+		VARCHAR(254) email
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		TEXT matter_number
+		TEXT title
+	}
+
+	quotations {
+		BIGINT id
+		UUID public_id
+		TEXT quotation_number
+		BIGINT document_template_id
+		BIGINT contract_document_id
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

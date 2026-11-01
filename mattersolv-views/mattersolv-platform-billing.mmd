@@ -1,0 +1,165 @@
+erDiagram
+	plan_entitlements }o--|| plans : references
+	plan_entitlements }o--|| features : references
+	subscriptions }o--|| plans : references
+	tenant_entitlement_overrides }o--|| features : references
+	checkout_sessions }o--|| plans : references
+	pending_trial_applications }o--|| plans : references
+	pending_trial_applications }o--|| tenants : references
+	payment_transactions }o--|| checkout_sessions : references
+	payment_transactions }o--|| subscriptions : references
+	payment_events }o--|| payment_transactions : references
+
+	checkout_sessions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT buyer_user_id
+		BIGINT plan_id
+		VARCHAR(150) email
+		TEXT firm_name
+		TEXT billing_period
+		INTEGER user_quantity
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) discount
+		NUMERIC(12,2) tax
+		NUMERIC(12,2) total
+		VARCHAR(3) currency
+		TEXT status
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ completed_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	features {
+		BIGINT id
+		UUID public_id
+		TEXT code
+		TEXT name
+		TEXT description
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	payment_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT payment_transaction_id
+		TEXT provider
+		TEXT external_event_id
+		TEXT event_type
+		JSONB payload
+		TEXT payload_hash
+		TEXT status
+		TIMESTAMPTZ received_at
+		TIMESTAMPTZ processed_at
+		TEXT error_message
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	payment_transactions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT checkout_session_id
+		BIGINT subscription_id
+		TEXT provider
+		TEXT external_transaction_id
+		TEXT idempotency_key
+		TEXT status
+		NUMERIC(12,2) amount
+		VARCHAR(3) currency
+		TEXT failure_code
+		TEXT failure_message
+		TIMESTAMPTZ succeeded_at
+		TIMESTAMPTZ failed_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	pending_trial_applications {
+		BIGINT id
+		UUID public_id
+		BIGINT plan_id
+		BIGINT resulting_user_id
+		BIGINT resulting_tenant_id
+		VARCHAR(150) email
+		TEXT applicant_name
+		TEXT firm_name
+		VARCHAR(16) phone
+		TEXT company_size
+		TEXT verification_token_hash
+		TEXT status
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ verified_at
+		TIMESTAMPTZ provisioned_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	plan_entitlements {
+		BIGINT id
+		BIGINT plan_id
+		BIGINT feature_id
+		BOOLEAN enabled
+		INTEGER limit_value
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	plans {
+		BIGINT id
+		UUID public_id
+		TEXT code
+		TEXT name
+		NUMERIC(12,2) monthly_price
+		NUMERIC(12,2) annual_price
+		VARCHAR(3) currency
+		INTEGER default_user_limit
+		BOOLEAN is_active
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	subscriptions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT plan_id
+		TEXT status
+		TEXT billing_period
+		INTEGER licensed_user_limit
+		VARCHAR(3) currency
+		NUMERIC(12,2) unit_amount
+		TIMESTAMPTZ trial_starts_at
+		TIMESTAMPTZ trial_ends_at
+		TIMESTAMPTZ current_period_starts_at
+		TIMESTAMPTZ current_period_ends_at
+		TIMESTAMPTZ cancel_at
+		TIMESTAMPTZ canceled_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenant_entitlement_overrides {
+		BIGINT id
+		BIGINT tenant_id
+		BIGINT feature_id
+		BOOLEAN enabled
+		INTEGER limit_value
+		TEXT reason
+		TIMESTAMPTZ expires_at
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}

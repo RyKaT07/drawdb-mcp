@@ -1,0 +1,137 @@
+erDiagram
+	tenant_users }o--|| tenants : references
+	employees }o--|| tenant_users : references
+	subscriptions }o--|| tenants : references
+	audit_events }o--|| tenants : references
+	employees }o--|| employees : references
+	calendar_events }o--|| clients : references
+	tasks }o--|| clients : references
+	quotations }o--|| clients : references
+	matter_clients }o--|| matters : references
+	matter_clients }o--|| clients : references
+	calendar_events }o--|| matters : references
+	tasks }o--|| matters : references
+	quotations }o--|| matters : references
+	documents }o--|| matters : references
+	documents }o--|| clients : references
+	quotations }o--|| documents : references
+	sales_orders }o--|| quotations : references
+	sales_orders }o--|| clients : references
+	sales_orders }o--|| matters : references
+	invoices }o--|| sales_orders : references
+	invoices }o--|| clients : references
+	invoices }o--|| matters : references
+	invoices }o--|| documents : references
+	payments }o--|| clients : references
+	payments }o--|| matters : references
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+	}
+
+	employees {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_user_id
+		BIGINT manager_employee_id
+	}
+
+	subscriptions {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+	}
+
+	audit_events {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	matter_clients {
+		BIGINT id
+		BIGINT matter_id
+		BIGINT client_id
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		TEXT matter_number
+		TEXT title
+	}
+
+	tasks {
+		BIGINT id
+		UUID public_id
+		BIGINT client_id
+		BIGINT matter_id
+		TEXT title
+	}
+
+	calendar_events {
+		BIGINT id
+		UUID public_id
+		BIGINT client_id
+		BIGINT matter_id
+		TEXT title
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		TEXT document_number
+		BIGINT matter_id
+		BIGINT client_id
+		TEXT title
+	}
+
+	quotations {
+		BIGINT id
+		UUID public_id
+		TEXT quotation_number
+		BIGINT client_id
+		BIGINT matter_id
+		BIGINT contract_document_id
+	}
+
+	sales_orders {
+		BIGINT id
+		UUID public_id
+		BIGINT quotation_id
+		BIGINT client_id
+		BIGINT matter_id
+	}
+
+	invoices {
+		BIGINT id
+		UUID public_id
+		TEXT invoice_number
+		BIGINT sales_order_id
+		BIGINT client_id
+		BIGINT matter_id
+		BIGINT document_id
+	}
+
+	payments {
+		BIGINT id
+		UUID public_id
+		BIGINT client_id
+		BIGINT matter_id
+	}

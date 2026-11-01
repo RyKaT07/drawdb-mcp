@@ -1,0 +1,224 @@
+erDiagram
+	service_fees }o--|| tenant_users : references
+	quotations }o--|| clients : references
+	quotations }o--|| client_contacts : references
+	quotations }o--|| tenant_users : references
+	quotations }o--|| tenant_users : references
+	quotation_items }o--|| quotations : references
+	quotation_items }o--|| service_fees : references
+	quotation_milestones }o--|| quotation_items : references
+	quotation_approval_requests }o--|| quotations : references
+	quotation_approval_requests }o--|| tenant_users : references
+	quotation_approval_requests }o--|| tenant_users : references
+	quotation_deliveries }o--|| quotations : references
+	quotation_deliveries }o--|| tenant_users : references
+	quotation_responses }o--|| quotations : references
+	quotation_responses }o--|| tenant_users : references
+	quotation_attachments }o--|| quotations : references
+	quotation_attachments }o--|| tenant_users : references
+	quotations }o--|| matters : references
+	quotations }o--|| matters : references
+	quotation_attachments }o--|| documents : references
+	quotations }o--|| document_templates : references
+	quotations }o--|| documents : references
+
+	quotation_approval_requests {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER request_round
+		BIGINT requested_by_tenant_user_id
+		BIGINT decided_by_tenant_user_id
+		TEXT status
+		TIMESTAMPTZ requested_at
+		TIMESTAMPTZ decided_at
+		TEXT decision_comment
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_attachments {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		TEXT document_role
+		BIGINT document_id
+		TEXT file_name
+		TEXT storage_object_key
+		VARCHAR(255) content_type
+		BIGINT size_bytes
+		BIGINT uploaded_by_tenant_user_id
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_deliveries {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER revision_number
+		VARCHAR(254) recipient_email
+		BIGINT sent_by_tenant_user_id
+		TEXT channel
+		TEXT delivery_status
+		TEXT provider_message_id
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ delivered_at
+		TEXT failure_message
+		TIMESTAMPTZ created_at
+	}
+
+	quotation_items {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		BIGINT service_fee_id
+		INTEGER sort_order
+		TEXT description
+		TEXT pricing_model
+		NUMERIC(12,2) quantity
+		NUMERIC(12,2) unit_price
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) urgent_fee_amount
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) total_amount
+		TEXT notes
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotation_milestones {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_item_id
+		INTEGER sequence_number
+		VARCHAR(150) title
+		TEXT description
+		NUMERIC(12,2) amount
+		TEXT due_condition
+		INTEGER due_days_after_acceptance
+		TEXT status
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	quotation_responses {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		BIGINT quotation_id
+		INTEGER revision_number
+		TEXT response
+		TEXT response_source
+		TEXT customer_name
+		VARCHAR(254) customer_email
+		BIGINT recorded_by_tenant_user_id
+		TIMESTAMPTZ responded_at
+		TEXT comment
+		TIMESTAMPTZ created_at
+	}
+
+	quotations {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		TEXT quotation_number
+		BIGINT client_id
+		BIGINT client_contact_id
+		BIGINT matter_id
+		BIGINT responsible_tenant_user_id
+		BIGINT created_by_tenant_user_id
+		INTEGER revision_number
+		TEXT service_type
+		VARCHAR(3) currency
+		TEXT scope_of_work
+		TEXT limitations
+		TEXT terms_and_conditions
+		DATE valid_until
+		NUMERIC(12,2) subtotal
+		NUMERIC(12,2) urgent_fee_amount
+		NUMERIC(12,2) discount_amount
+		NUMERIC(12,2) tax_amount
+		NUMERIC(12,2) total_amount
+		TEXT status
+		TIMESTAMPTZ submitted_at
+		TIMESTAMPTZ approved_at
+		TIMESTAMPTZ sent_at
+		TIMESTAMPTZ responded_at
+		TIMESTAMPTZ accepted_at
+		TIMESTAMPTZ rejected_at
+		TIMESTAMPTZ converted_at
+		TIMESTAMPTZ cancelled_at
+		BIGINT document_template_id
+		BIGINT contract_document_id
+		BIGINT converted_matter_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	service_fees {
+		BIGINT id
+		UUID public_id
+		BIGINT tenant_id
+		VARCHAR(50) code
+		VARCHAR(50) code_key
+		VARCHAR(150) name
+		TEXT description
+		TEXT default_pricing_model
+		NUMERIC(12,2) default_rate
+		VARCHAR(3) currency
+		VARCHAR(50) unit_label
+		TEXT status
+		TIMESTAMPTZ archived_at
+		BIGINT created_by_tenant_user_id
+		TIMESTAMPTZ created_at
+		TIMESTAMPTZ updated_at
+	}
+
+	client_contacts {
+		BIGINT id
+		UUID public_id
+		VARCHAR(254) email
+	}
+
+	clients {
+		BIGINT id
+		UUID public_id
+		TEXT client_number
+		VARCHAR(254) email
+	}
+
+	document_templates {
+		BIGINT id
+		UUID public_id
+		VARCHAR(200) name
+	}
+
+	documents {
+		BIGINT id
+		UUID public_id
+		TEXT document_number
+		TEXT title
+	}
+
+	matters {
+		BIGINT id
+		UUID public_id
+		TEXT matter_number
+		TEXT title
+	}
+
+	tenant_users {
+		BIGINT id
+		UUID public_id
+	}
+
+	tenants {
+		BIGINT id
+		UUID public_id
+		TEXT slug
+		TEXT name
+	}
