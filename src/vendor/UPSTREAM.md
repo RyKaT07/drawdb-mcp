@@ -60,3 +60,7 @@ SHA=<new upstream sha>
 
 Bumping `.upstream-sha` moves the GUI build too — re-run `npm run build:gui` and confirm the
 patch anchors still apply.
+
+And `src/components/EditorSidePanel/TablesTab/SearchBar.jsx` gets three inserts (imports, hooks, and the
+centering after `const { tableId, id, children } = node;`) so picking a table or field in the search
+pans the canvas to that table. Upstream later added a separate "locate" button for the same need.

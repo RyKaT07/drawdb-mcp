@@ -101,6 +101,39 @@ async function main() {
   );
   await writeFile(canvasPath, canvas, "utf8");
 
+  // Picking a table or field in the Tables-tab search also centers that table
+  // on the canvas (pan is the viewport center in diagram space; zoom is kept).
+  const searchPath = join(CLONE, "src", "components", "EditorSidePanel", "TablesTab", "SearchBar.jsx");
+  let search = await readFile(searchPath, "utf8");
+  search = insertAfter(
+    search,
+    'import { useTranslation } from "react-i18next";',
+    'import { useDiagram, useSettings, useTransform } from "../../../hooks";\nimport { getTableHeight } from "../../../utils/utils";',
+    "the search imports",
+  );
+  search = insertAfter(
+    search,
+    "  const { setSelectedElement } = useSelect();",
+    "  const { setTransform } = useTransform();\n  const { settings } = useSettings();\n  const { relationships } = useDiagram();",
+    "the search hooks",
+  );
+  search = insertAfter(
+    search,
+    "        const { tableId, id, children } = node;",
+    [
+      "        const table = tables.find((tb) => tb.id === tableId);",
+      "        if (table) {",
+      "          const height = getTableHeight(table, settings.tableWidth, settings.showComments, relationships);",
+      "          setTransform((prev) => ({",
+      "            ...prev,",
+      "            pan: { x: table.x + settings.tableWidth / 2, y: table.y + height / 2 },",
+      "          }));",
+      "        }",
+    ].join("\n"),
+    "the search centering",
+  );
+  await writeFile(searchPath, search, "utf8");
+
   run("npm", ["install", "--no-audit", "--no-fund"], CLONE);
   run("npm", ["run", "build"], CLONE);
 
