@@ -58,6 +58,10 @@ And `src/components/EditorSidePanel/TablesTab/SearchBar.jsx` gets three inserts 
 `setTransform({ pan: getTableCenter(...) })` after `const { tableId, id, children } = node;`) so
 picking a table or field in the search pans the canvas to that table.
 
+`src/components/EditorHeader/ControlPanel.jsx` gets the import of our `gui/overlay/src/mcp/ToolbarSearch.jsx`
+(after the `react-dom` import) and `<ToolbarSearch />` after `<LayoutDropdown />`: a table/column search
+in the bottom toolbar that centers and selects the picked table.
+
 ## Re-syncing
 
 ```bash
