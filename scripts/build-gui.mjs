@@ -121,6 +121,23 @@ async function main() {
   );
   await writeFile(searchPath, search, "utf8");
 
+  // Table/column search in the bottom toolbar, next to the zoom controls.
+  const panelPath = join(CLONE, "src", "components", "EditorHeader", "ControlPanel.jsx");
+  let panel = await readFile(panelPath, "utf8");
+  panel = insertAfter(
+    panel,
+    'import { createPortal } from "react-dom";',
+    'import ToolbarSearch from "../../mcp/ToolbarSearch";',
+    "the toolbar search import",
+  );
+  panel = insertAfter(
+    panel,
+    "          <LayoutDropdown />",
+    '          <Divider layout="vertical" margin="8px" />\n          <ToolbarSearch />',
+    "the toolbar search",
+  );
+  await writeFile(panelPath, panel, "utf8");
+
   run("npm", ["install", "--no-audit", "--no-fund"], CLONE);
   run("npm", ["run", "build"], CLONE);
 
