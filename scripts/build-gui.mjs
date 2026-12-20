@@ -90,7 +90,7 @@ async function main() {
   canvas = insertAfter(
     canvas,
     "onContextMenu={(e) => {",
-    "            e.preventDefault();",
+    "            if (panning.isPanning) e.preventDefault();",
     "the canvas context-menu block",
   );
   canvas = insertAfter(

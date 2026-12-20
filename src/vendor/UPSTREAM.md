@@ -48,7 +48,7 @@ Three more go into `src/components/EditorCanvas/Canvas.jsx` for macOS trackpads:
 | Anchor | Inserted |
 | --- | --- |
 | `y: prev.pan.y + e.deltaY / prev.zoom,` (plain wheel) | `x: prev.pan.x + e.deltaX / prev.zoom,`, so a sideways two-finger swipe pans |
-| `onContextMenu={(e) => {` on the canvas | `e.preventDefault();`, because macOS opens the menu on pointerdown and it eats the pointerup |
+| `onContextMenu={(e) => {` on the canvas | `if (panning.isPanning) e.preventDefault();`, because macOS and Linux open the menu on press and it eats the pointerup |
 | `if (panning.isPanning) {` in `handlePointerMove` | stop panning when `e.buttons === 0`, so a lost pointerup cannot leave the canvas stuck in pan mode |
 
 ## Re-syncing
