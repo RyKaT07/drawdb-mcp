@@ -3,7 +3,7 @@
 //
 // drawDB's React app is NOT vendored into this repo. It is cloned at the same
 // commit `src/vendor/.upstream-sha` pins, an overlay of our own files is copied
-// in, and exactly two lines are inserted into one upstream file. Keeping the
+// in, and a few lines are inserted into two upstream files. Keeping the
 // divergence that small is what makes a re-sync a bump of the SHA rather than a
 // merge.
 import { execFileSync } from "node:child_process";
@@ -74,6 +74,32 @@ async function main() {
   );
 
   await writeFile(workspacePath, workspace, "utf8");
+
+  // Trackpad fixes (macOS). Upstream pans only on deltaY, so a sideways
+  // two-finger swipe does nothing. macOS fires contextmenu on pointerdown, so
+  // the browser menu opens before any pan and swallows the pointerup, leaving
+  // the canvas stuck in pan mode until the next click.
+  const canvasPath = join(CLONE, "src", "components", "EditorCanvas", "Canvas.jsx");
+  let canvas = await readFile(canvasPath, "utf8");
+  canvas = insertAfter(
+    canvas,
+    "y: prev.pan.y + e.deltaY / prev.zoom,",
+    "            x: prev.pan.x + e.deltaX / prev.zoom,",
+    "horizontal wheel pan",
+  );
+  canvas = insertAfter(
+    canvas,
+    "onContextMenu={(e) => {",
+    "            e.preventDefault();",
+    "the canvas context-menu block",
+  );
+  canvas = insertAfter(
+    canvas,
+    "    if (panning.isPanning) {",
+    '      if (e.buttons === 0) {\n        setPanning((old) => ({ ...old, isPanning: false }));\n        pointer.setStyle("default");\n        return;\n      }',
+    "the stuck-pan release",
+  );
+  await writeFile(canvasPath, canvas, "utf8");
 
   run("npm", ["install", "--no-audit", "--no-fund"], CLONE);
   run("npm", ["run", "build"], CLONE);

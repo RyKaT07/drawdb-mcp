@@ -43,6 +43,14 @@ The third one matters: without it the editor restores its own IndexedDB copy on 
 the first snapshot from the server. The build throws if an anchor is missing or matches twice, so
 a moved anchor is a failed build rather than a canvas that quietly never syncs.
 
+Three more go into `src/components/EditorCanvas/Canvas.jsx` for macOS trackpads:
+
+| Anchor | Inserted |
+| --- | --- |
+| `y: prev.pan.y + e.deltaY / prev.zoom,` (plain wheel) | `x: prev.pan.x + e.deltaX / prev.zoom,`, so a sideways two-finger swipe pans |
+| `onContextMenu={(e) => {` on the canvas | `e.preventDefault();`, because macOS opens the menu on pointerdown and it eats the pointerup |
+| `if (panning.isPanning) {` in `handlePointerMove` | stop panning when `e.buttons === 0`, so a lost pointerup cannot leave the canvas stuck in pan mode |
+
 ## Re-syncing
 
 ```bash
@@ -50,5 +58,5 @@ SHA=<new upstream sha>
 # re-download the same file list, then re-run the import-extension rewrite
 ```
 
-Bumping `.upstream-sha` moves the GUI build too — re-run `npm run build:gui` and confirm the three
+Bumping `.upstream-sha` moves the GUI build too — re-run `npm run build:gui` and confirm the
 patch anchors still apply.

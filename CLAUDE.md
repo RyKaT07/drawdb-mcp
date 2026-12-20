@@ -96,7 +96,7 @@ already validates whole documents.
 - A failed bridge (busy port) warns and continues; the file tools still work.
 
 The GUI is **not** forked into this repo. `scripts/build-gui.mjs` clones drawDB at the pinned
-SHA, copies `gui/overlay/` in, and inserts three lines into `Workspace.jsx` (anchors listed in
+SHA, copies `gui/overlay/` in, and inserts three lines into `Workspace.jsx` and three into `Canvas.jsx` (anchors listed in
 `src/vendor/UPSTREAM.md`). The build throws if an anchor is missing or ambiguous, so a moved
 anchor is a failed build rather than a canvas that silently never syncs.
 
