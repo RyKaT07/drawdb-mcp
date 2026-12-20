@@ -2,6 +2,7 @@
 // Logic unchanged; the only edits are `.js` extensions on relative imports
 // (required by Node ESM) and this header.
 // @ts-nocheck
+import { appendViews } from "../views.js";
 import {
   parseDefault,
   escapeQuotes,
@@ -40,7 +41,7 @@ GO
   }
 }
 
-export function toMSSQL(diagram) {
+function tablesToMSSQL(diagram) {
   const tablesSql = diagram.tables
     .map((table) => {
       const fieldsSql = table.fields
@@ -128,4 +129,8 @@ GO`;
     .join("");
 
   return `${tablesSql}\n${referencesSql}`;
+}
+
+export function toMSSQL(diagram) {
+  return appendViews(tablesToMSSQL(diagram), diagram);
 }

@@ -2,6 +2,7 @@
 // Logic unchanged; the only edits are `.js` extensions on relative imports
 // (required by Node ESM) and this header.
 // @ts-nocheck
+import { appendViews } from "../views.js";
 import {
   escapeQuotes,
   parseDefault,
@@ -29,7 +30,7 @@ function parseType(field) {
   return res;
 }
 
-export function toMySQL(diagram) {
+function tablesToMySQL(diagram) {
   return `${diagram.tables
     .map(
       (table) =>
@@ -91,4 +92,8 @@ export function toMySQL(diagram) {
         .join(", ")})\nON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};`;
     })
     .join("\n")}`;
+}
+
+export function toMySQL(diagram) {
+  return appendViews(tablesToMySQL(diagram), diagram);
 }

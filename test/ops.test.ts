@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DB } from "../src/model/constants.js";
 import { DrawdbError } from "../src/model/errors.js";
-import { emptyDiagram } from "../src/model/normalize.js";
+import { emptyDiagram, normalizeDiagram } from "../src/model/normalize.js";
 import * as ops from "../src/model/ops.js";
 
 function seeded(database = DB.POSTGRES) {
@@ -161,9 +161,32 @@ describe("notes and areas", () => {
     ]);
   });
 
-  it("reports the legal id range when one is out of bounds", () => {
+  it("reports the legal id range when a note id is out of bounds", () => {
     const d = emptyDiagram();
-    ops.addArea(d, { name: "only" });
-    expect(() => ops.deleteArea(d, 5)).toThrow(/numbered 0\.\.0/);
+    ops.addNote(d, { title: "only" });
+    expect(() => ops.deleteNote(d, 5)).toThrow(/numbered 0\.\.0/);
+  });
+
+  it("keeps area ids stable, so tables' areaId still points at the same area", () => {
+    const d = normalizeDiagram({
+      subjectAreas: [
+        { id: 0, name: "legacy" },
+        { id: "a1", name: "billing" },
+        { id: "a2", name: "auth" },
+      ],
+      tables: [{ id: "t1", name: "invoices", areaId: "a1", width: 300 }],
+      views: [{ id: "v1", name: "v", x: 0, y: 0, joins: [], columns: [], color: "#175e7a" }],
+      sqlHeader: "-- header",
+    });
+    ops.deleteArea(d, "billing");
+    ops.updateArea(d, 0, { name: "old" });
+    expect(d.areas.map((a) => [a.id, a.name])).toEqual([
+      [0, "old"],
+      ["a2", "auth"],
+    ]);
+    expect(d.tables[0]).toMatchObject({ areaId: "a1", width: 300 });
+    expect(d).toMatchObject({ views: [{ id: "v1" }], sqlHeader: "-- header" });
+    expect(typeof ops.addArea(d, { name: "new" }).id).toBe("string");
+    expect(() => ops.deleteArea(d, "nope")).toThrow(/No area with id or name/);
   });
 });

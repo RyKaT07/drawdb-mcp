@@ -433,8 +433,9 @@ export function deleteType(d: Diagram, ref: string): DiagramType {
 }
 
 // ----------------------------------------------------------- notes & areas --
-// Both carry NUMERIC ids that the GUI reads as array indices, so a delete
-// renumbers the survivors rather than leaving a hole.
+// Notes carry NUMERIC ids that the GUI reads as array indices, so a delete
+// renumbers the survivors rather than leaving a hole. Areas carry stable ids
+// (nanoid; older files have numbers) because tables point at them by `areaId`.
 
 export function addNote(
   d: Diagram,
@@ -476,7 +477,7 @@ export function addArea(
 ): Area {
   assertHexColor(input.color, "Area");
   const area = {
-    id: d.areas.length,
+    id: nanoid(),
     name: input.name,
     x: input.x ?? 0,
     y: input.y ?? 0,
@@ -488,18 +489,23 @@ export function addArea(
   return area;
 }
 
-export function updateArea(d: Diagram, id: number, updates: Partial<Area>): Area {
-  assertHexColor(updates.color as string | undefined, "Area");
-  const area = d.areas[id];
-  if (!area) throw new DrawdbError(`No area with id ${id}. Areas are numbered 0..${d.areas.length - 1}.`);
-  Object.assign(area, updates, { id });
+function findArea(d: Diagram, ref: string | number): Area {
+  const area = d.areas.find((a) => String(a.id) === String(ref)) ?? d.areas.find((a) => a.name === ref);
+  if (!area) throw new DrawdbError(`No area with id or name "${ref}". Use get_diagram to list areas.`);
   return area;
 }
 
-export function deleteArea(d: Diagram, id: number): Area {
-  const area = d.areas[id];
-  if (!area) throw new DrawdbError(`No area with id ${id}. Areas are numbered 0..${d.areas.length - 1}.`);
-  d.areas = d.areas.filter((_, i) => i !== id).map((a, i) => ({ ...a, id: i }));
+export function updateArea(d: Diagram, ref: string | number, updates: Partial<Area>): Area {
+  assertHexColor(updates.color as string | undefined, "Area");
+  const area = findArea(d, ref);
+  Object.assign(area, updates, { id: area.id });
+  return area;
+}
+
+/** Tables inside keep their `areaId`, as upstream's own delete does. */
+export function deleteArea(d: Diagram, ref: string | number): Area {
+  const area = findArea(d, ref);
+  d.areas = d.areas.filter((a) => a !== area);
   return area;
 }
 

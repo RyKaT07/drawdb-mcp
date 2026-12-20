@@ -35,13 +35,13 @@ function fieldDefault(column) {
   return value === undefined || value === null ? "" : String(value);
 }
 
-function parseField(column) {
+function parseField(column, primaryKeyColumns) {
   return {
     name: column.name,
     type: baseTypeName(column.type).toUpperCase(),
     size: column.type?.args ?? "",
     default: fieldDefault(column),
-    primary: !!column.pk,
+    primary: !!column.pk || primaryKeyColumns.has(column.name),
     unique: !!column.unique,
     notNull: !!column.not_null,
     increment: !!column.increment,
@@ -50,23 +50,39 @@ function parseField(column) {
 }
 
 function parseTable(table) {
+  const compositeKey = table.indexes.find((index) => index.pk);
+  const primaryKeyColumns = new Set(
+    compositeKey?.columns.map((column) => column.value) ?? [],
+  );
+
   return {
     name: table.name,
     comment: table.note ?? "",
     color: table.headerColor ?? null,
-    fields: table.fields.map(parseField),
-    indices: table.indexes.map((index) => ({
-      name: index.name ?? "",
-      fields: index.columns.map((column) => column.value),
-      unique: !!index.unique,
-    })),
+    fields: table.fields.map((field) => parseField(field, primaryKeyColumns)),
+    indices: table.indexes
+      .filter((index) => !index.pk)
+      .map((index) => ({
+        name: index.name ?? "",
+        fields: index.columns.map((column) => column.value),
+        unique: !!index.unique,
+      })),
   };
 }
 
 function parseRef(ref) {
-  const [start, end] = ref.endpoints;
+  const [first, second] = ref.endpoints;
+  const fieldToken = second.fields?.[0]?.token;
+  const inline =
+    !!ref.token &&
+    !!fieldToken &&
+    ref.token.start.offset >= fieldToken.start.offset &&
+    ref.token.end.offset <= fieldToken.end.offset;
+  const [start, end] = inline ? [second, first] : [first, second];
+  // DBML >= 4 gives ranges ("0..*", "0..1", "1..*"...); drawDB only knows 1 / *.
+  const side = (relation) => (String(relation).endsWith("*") ? "*" : "1");
   const cardinality =
-    CARDINALITY_BY_RELATION[`${start.relation}:${end.relation}`];
+    CARDINALITY_BY_RELATION[`${side(start.relation)}:${side(end.relation)}`];
   if (!cardinality) return null;
 
   return {

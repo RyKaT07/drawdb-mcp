@@ -21,6 +21,7 @@ export const databases = {
     hasEnums: true,
     hasArrays: true,
     hasUnsignedTypes: false,
+    hasMaterializedViews: true,
   },
   transactsql: {
     name: "MSSQL",
@@ -53,6 +54,7 @@ export const databases = {
     hasEnums: false,
     hasArrays: false,
     hasUnsignedTypes: false,
+    hasMaterializedViews: true,
   },
   generic: {
     name: "Generic",
@@ -61,5 +63,6 @@ export const databases = {
     hasEnums: false,
     hasArrays: false,
     hasUnsignedTypes: false,
+    hasMaterializedViews: true,
   },
 };

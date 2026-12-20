@@ -3,10 +3,11 @@ import { z } from "zod";
 import { addArea, addNote, deleteArea, deleteNote, updateArea, updateNote } from "../model/ops.js";
 import { guard, saved, type ToolContext } from "./helpers.js";
 
-// Notes and areas are addressed by NUMERIC id, which drawDB treats as the
-// entry's array index — so ids shift when one is deleted. That is upstream's
-// model, not a simplification here.
+// Notes are addressed by NUMERIC id, which drawDB treats as the entry's array
+// index — so ids shift when one is deleted. That is upstream's model, not a
+// simplification here. Areas have stable ids and can also be named.
 const numericId = z.number().int().describe("Numeric id (== array index; ids shift after a delete)");
+const areaRef = z.union([z.string(), z.number()]).describe("Area id, or its name");
 
 export function registerNoteAreaTools({ server, store }: ToolContext): void {
   server.registerTool(
@@ -92,7 +93,7 @@ export function registerNoteAreaTools({ server, store }: ToolContext): void {
       title: "Update subject area",
       description: "Move, resize, rename or recolour a subject area.",
       inputSchema: {
-        id: numericId,
+        id: areaRef,
         name: z.string().optional(),
         x: z.number().optional(),
         y: z.number().optional(),
@@ -112,13 +113,13 @@ export function registerNoteAreaTools({ server, store }: ToolContext): void {
     "delete_area",
     {
       title: "Delete subject area",
-      description: "Remove a subject area. Remaining areas are renumbered.",
-      inputSchema: { id: numericId },
+      description: "Remove a subject area. Tables inside it are not deleted.",
+      inputSchema: { id: areaRef },
     },
     async ({ id }) =>
       guard(async () => {
         const { result } = await store.update((d) => deleteArea(d, id));
-        return saved(store, `Deleted area "${result.name}". Remaining areas were renumbered.`);
+        return saved(store, `Deleted area "${result.name}".`);
       }),
   );
 }

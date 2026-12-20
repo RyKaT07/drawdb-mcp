@@ -13,8 +13,9 @@
 // rejected here, at every entry point that can reach the store.
 //
 // ID MODEL, the easiest thing to get wrong: tables / fields / relationships /
-// enums / types carry nanoid STRING ids; areas and notes carry NUMERIC ids
-// that the GUI treats as array indices.
+// enums / types / areas carry nanoid STRING ids (areas from older files keep
+// their numbers, since tables reference them by `areaId`); notes carry NUMERIC
+// ids that the GUI treats as array indices.
 import { z } from "zod";
 
 import { CARDINALITIES, CONSTRAINTS, DATABASE_IDS } from "./constants.js";
@@ -67,7 +68,7 @@ export const relationshipSchema = z
 
 export const areaSchema = z
   .object({
-    id: z.number(),
+    id: z.union([z.string(), z.number()]),
     name: z.string(),
     x: z.number(),
     y: z.number(),

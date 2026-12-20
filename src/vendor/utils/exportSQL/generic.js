@@ -3,6 +3,7 @@
 // (required by Node ESM) and this header.
 // @ts-nocheck
 import { DB } from "../../data/constants.js";
+import { appendViews } from "../views.js";
 import { dbToTypes, defaultTypes } from "../../data/datatypes.js";
 import {
   escapeQuotes,
@@ -193,7 +194,7 @@ export function getTypeString(
   }
 }
 
-export function jsonToMySQL(obj) {
+function tablesToMySQL(obj) {
   return `${obj.tables
     .map(
       (table) =>
@@ -259,7 +260,7 @@ export function jsonToMySQL(obj) {
     .join("\n")}`;
 }
 
-export function jsonToPostgreSQL(obj) {
+function tablesToPostgreSQL(obj) {
   const typeStatements = obj.types
     .map((type) => {
       const enumStatements = type.fields
@@ -416,7 +417,7 @@ export function getSQLiteType(field) {
   }
 }
 
-export function jsonToSQLite(obj) {
+function tablesToSQLite(obj) {
   return obj.tables
     .map((table) => {
       const inlineFK = getInlineFK(table, obj);
@@ -457,7 +458,7 @@ export function jsonToSQLite(obj) {
     .join("\n");
 }
 
-export function jsonToMariaDB(obj) {
+function tablesToMariaDB(obj) {
   return `${obj.tables
     .map(
       (table) =>
@@ -525,16 +526,18 @@ export function jsonToMariaDB(obj) {
     .join("\n")}`;
 }
 
-export function jsonToSQLServer(obj) {
+function tablesToSQLServer(obj) {
   return `${obj.types
+    .filter((type) => type.fields.length > 0)
     .map((type) => {
       return `${
         type.comment === "" ? "" : `/**\n${type.comment}\n*/\n`
-      }CREATE TYPE [${type.name}] FROM ${
-        type.fields.length < 0
-          ? ""
-          : `${getTypeString(type.fields[0], obj.database, DB.MSSQL, true)}`
-      };\nGO\n`;
+      }CREATE TYPE [${type.name}] FROM ${getTypeString(
+        type.fields[0],
+        obj.database,
+        DB.MSSQL,
+        true,
+      )};\nGO\n`;
     })
     .join("\n")}\n${obj.tables
     .map(
@@ -601,7 +604,7 @@ export function jsonToSQLServer(obj) {
     .join("\n")}`;
 }
 
-export function jsonToOracleSQL(obj) {
+function tablesToOracleSQL(obj) {
   return `${obj.tables
     .map(
       (table) =>
@@ -676,4 +679,28 @@ export function jsonToOracleSQL(obj) {
         .join(", ")});`;
     })
     .join("\n")}`;
+}
+
+export function jsonToMySQL(obj) {
+  return appendViews(tablesToMySQL(obj), obj, DB.MYSQL);
+}
+
+export function jsonToPostgreSQL(obj) {
+  return appendViews(tablesToPostgreSQL(obj), obj, DB.POSTGRES);
+}
+
+export function jsonToSQLite(obj) {
+  return appendViews(tablesToSQLite(obj), obj, DB.SQLITE);
+}
+
+export function jsonToMariaDB(obj) {
+  return appendViews(tablesToMariaDB(obj), obj, DB.MARIADB);
+}
+
+export function jsonToSQLServer(obj) {
+  return appendViews(tablesToSQLServer(obj), obj, DB.MSSQL);
+}
+
+export function jsonToOracleSQL(obj) {
+  return appendViews(tablesToOracleSQL(obj), obj, DB.ORACLESQL);
 }

@@ -75,18 +75,11 @@ async function main() {
 
   await writeFile(workspacePath, workspace, "utf8");
 
-  // Trackpad fixes (macOS). Upstream pans only on deltaY, so a sideways
-  // two-finger swipe does nothing. macOS fires contextmenu on pointerdown, so
-  // the browser menu opens before any pan and swallows the pointerup, leaving
-  // the canvas stuck in pan mode until the next click.
+  // Right-click pan on macOS/Linux: those platforms fire contextmenu on press,
+  // so the browser menu opens before any pan and swallows the pointerup,
+  // leaving the canvas stuck in pan mode until the next click.
   const canvasPath = join(CLONE, "src", "components", "EditorCanvas", "Canvas.jsx");
   let canvas = await readFile(canvasPath, "utf8");
-  canvas = insertAfter(
-    canvas,
-    "y: prev.pan.y + e.deltaY / prev.zoom,",
-    "            x: prev.pan.x + e.deltaX / prev.zoom,",
-    "horizontal wheel pan",
-  );
   canvas = insertAfter(
     canvas,
     "onContextMenu={(e) => {",
@@ -102,19 +95,19 @@ async function main() {
   await writeFile(canvasPath, canvas, "utf8");
 
   // Picking a table or field in the Tables-tab search also centers that table
-  // on the canvas (pan is the viewport center in diagram space; zoom is kept).
+  // on the canvas (zoom is kept).
   const searchPath = join(CLONE, "src", "components", "EditorSidePanel", "TablesTab", "SearchBar.jsx");
   let search = await readFile(searchPath, "utf8");
   search = insertAfter(
     search,
     'import { useTranslation } from "react-i18next";',
-    'import { useDiagram, useSettings, useTransform } from "../../../hooks";\nimport { getTableHeight } from "../../../utils/utils";',
+    'import { useSettings, useTransform } from "../../../hooks";\nimport { getTableCenter } from "../../../utils/utils";',
     "the search imports",
   );
   search = insertAfter(
     search,
     "  const { setSelectedElement } = useSelect();",
-    "  const { setTransform } = useTransform();\n  const { settings } = useSettings();\n  const { relationships } = useDiagram();",
+    "  const { setTransform } = useTransform();\n  const { settings } = useSettings();",
     "the search hooks",
   );
   search = insertAfter(
@@ -122,13 +115,7 @@ async function main() {
     "        const { tableId, id, children } = node;",
     [
       "        const table = tables.find((tb) => tb.id === tableId);",
-      "        if (table) {",
-      "          const height = getTableHeight(table, settings.tableWidth, settings.showComments, relationships);",
-      "          setTransform((prev) => ({",
-      "            ...prev,",
-      "            pan: { x: table.x + settings.tableWidth / 2, y: table.y + height / 2 },",
-      "          }));",
-      "        }",
+      "        if (table) setTransform({ pan: getTableCenter(table, settings.showComments) });",
     ].join("\n"),
     "the search centering",
   );

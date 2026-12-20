@@ -64,10 +64,9 @@ function normalizeTable(raw: any, index: number): Table {
 }
 
 /**
- * Areas and notes carry NUMERIC ids that the GUI uses as array indices, so a
- * normalized document renumbers them 0..n-1 rather than minting nanoids. Any
- * import that arrives with string ids (some older exports do) is renumbered
- * the same way.
+ * Notes carry NUMERIC ids that the GUI uses as array indices, so a normalized
+ * document renumbers them 0..n-1. Areas keep their id: tables point at them by
+ * `areaId`, so renumbering would silently move tables between areas.
  */
 function renumber<T extends Record<string, any>>(list: any[], fill: (raw: any, i: number) => T): T[] {
   return list.map((raw, i) => ({ ...fill(raw, i), id: i }));
@@ -109,8 +108,9 @@ export function normalizeDiagram(raw: any, fallbackDatabase: DatabaseId = DB.GEN
           deleteConstraint: r?.deleteConstraint ?? "No action",
         }))
       : [],
-    areas: renumber(rawAreas, (a: any, i: number) => ({
+    areas: rawAreas.map((a: any, i: number) => ({
       ...a,
+      id: (typeof a?.id === "string" && a.id) || Number.isFinite(a?.id) ? a.id : nanoid(),
       name: String(a?.name ?? `area_${i + 1}`),
       x: Number.isFinite(a?.x) ? a.x : 0,
       y: Number.isFinite(a?.y) ? a.y : 0,

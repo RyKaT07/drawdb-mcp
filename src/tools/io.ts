@@ -322,8 +322,8 @@ async function parseSql(source: string, dialect: DatabaseId): Promise<unknown> {
       const { Parser: OracleParser } = await import("oracle-sql-parser");
       return new OracleParser().parse(source);
     }
-    // node-sql-parser is CJS: the named export is on the default binding.
-    const sqlParser = await import("node-sql-parser");
+    // @drawdb/node-sql-parser is CJS: the named export is on the default binding.
+    const sqlParser = await import("@drawdb/node-sql-parser");
     const { Parser } = (sqlParser as unknown as { default: typeof sqlParser }).default ?? sqlParser;
     return new Parser().astify(source, { database: dialect });
   } catch (error) {

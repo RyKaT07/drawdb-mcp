@@ -2,6 +2,7 @@
 // Logic unchanged; the only edits are `.js` extensions on relative imports
 // (required by Node ESM) and this header.
 // @ts-nocheck
+import { appendViews } from "../views.js";
 import {
   escapeQuotes,
   parseDefault,
@@ -29,7 +30,7 @@ function parseType(field) {
   return res;
 }
 
-export function toMariaDB(diagram) {
+function tablesToMariaDB(diagram) {
   return `${diagram.tables
     .map(
       (table) =>
@@ -87,4 +88,8 @@ export function toMariaDB(diagram) {
         .join(", ")})\nON UPDATE ${r.updateConstraint.toUpperCase()} ON DELETE ${r.deleteConstraint.toUpperCase()};`;
     })
     .join("\n")}`;
+}
+
+export function toMariaDB(diagram) {
+  return appendViews(tablesToMariaDB(diagram), diagram);
 }

@@ -2,6 +2,7 @@
 // Logic unchanged; the only edits are `.js` extensions on relative imports
 // (required by Node ESM) and this header.
 // @ts-nocheck
+import { appendViews } from "../views.js";
 import {
   exportFieldComment,
   getInlineFK,
@@ -11,7 +12,7 @@ import {
 
 import { dbToTypes } from "../../data/datatypes.js";
 
-export function toSqlite(diagram) {
+function tablesToSqlite(diagram) {
   return diagram.tables
     .map((table) => {
       const inlineFK = getInlineFK(table, diagram);
@@ -50,4 +51,8 @@ export function toSqlite(diagram) {
         .join("\n")}`;
     })
     .join("\n");
+}
+
+export function toSqlite(diagram) {
+  return appendViews(tablesToSqlite(diagram), diagram);
 }

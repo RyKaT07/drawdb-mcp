@@ -11,7 +11,7 @@
 // snapshot therefore cannot bounce a commit back out.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useAreas, useDiagram, useEnums, useNotes, useTypes } from "../hooks";
+import { useAreas, useDiagram, useEnums, useNotes, useTypes, useViews } from "../hooks";
 
 const PROTOCOL_VERSION = 1;
 /** Long enough to collapse a drag into one commit, short enough to feel live. */
@@ -39,6 +39,8 @@ function serialize(state) {
     subjectAreas: state.areas,
     enums: state.enums,
     types: state.types,
+    views: state.views,
+    sqlHeader: state.sqlHeader,
   });
 }
 
@@ -54,6 +56,8 @@ function unmodelledKeys(doc) {
     "areas",
     "enums",
     "types",
+    "views",
+    "sqlHeader",
   ]);
   const extra = {};
   for (const key of Object.keys(doc)) {
@@ -63,7 +67,17 @@ function unmodelledKeys(doc) {
 }
 
 export default function useMcpSync({ title, setTitle }) {
-  const { tables, setTables, relationships, setRelationships, database, setDatabase } = useDiagram();
+  const {
+    tables,
+    setTables,
+    relationships,
+    setRelationships,
+    database,
+    setDatabase,
+    sqlHeader,
+    setSqlHeader,
+  } = useDiagram();
+  const { views, setViews } = useViews();
   const { notes, setNotes } = useNotes();
   const { areas, setAreas } = useAreas();
   const { enums, setEnums } = useEnums();
@@ -92,6 +106,8 @@ export default function useMcpSync({ title, setTitle }) {
         areas: doc.subjectAreas ?? doc.areas ?? [],
         enums: doc.enums ?? [],
         types: doc.types ?? [],
+        views: doc.views ?? [],
+        sqlHeader: doc.sqlHeader ?? "",
         extra: extraRef.current,
       };
 
@@ -106,8 +122,10 @@ export default function useMcpSync({ title, setTitle }) {
       setAreas(next.areas);
       setEnums(next.enums);
       setTypes(next.types);
+      setViews(next.views);
+      setSqlHeader(next.sqlHeader);
     },
-    [setTitle, setDatabase, setTables, setRelationships, setNotes, setAreas, setEnums, setTypes],
+    [setTitle, setDatabase, setTables, setRelationships, setNotes, setAreas, setEnums, setTypes, setViews, setSqlHeader],
   );
 
   useEffect(() => {
@@ -176,6 +194,8 @@ export default function useMcpSync({ title, setTitle }) {
         areas,
         enums,
         types,
+        views,
+        sqlHeader,
         extra: extraRef.current,
       });
       if (body === lastSyncedRef.current) return;
@@ -192,7 +212,7 @@ export default function useMcpSync({ title, setTitle }) {
     }, COMMIT_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [title, database, tables, relationships, notes, areas, enums, types]);
+  }, [title, database, tables, relationships, notes, areas, enums, types, views, sqlHeader]);
 
   useConnectionBadge(status);
 

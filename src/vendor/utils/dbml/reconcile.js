@@ -3,9 +3,9 @@
 // (required by Node ESM) and this header.
 // @ts-nocheck
 import { nanoid } from "nanoid";
-import { defaultBlue, tableWidth } from "../../data/constants.js";
+import { defaultBlue } from "../../data/constants.js";
 import { arrangeTables } from "../arrangeTables.js";
-import { isKeyword } from "../utils.js";
+import { getTableWidth, isKeyword } from "../utils.js";
 import { isInlineEnumType, typeTakesSize } from "./types.js";
 
 const NEW_TABLE_GAP_X = 80;
@@ -100,6 +100,8 @@ function createField(parsed) {
   };
 
   if (parsed.size !== "") field.size = parsed.size;
+  if (parsed.isArray) field.isArray = true;
+  if (parsed.unsigned) field.unsigned = true;
   if (isInlineEnumType(parsed.type)) field.values = parsed.values ?? [];
 
   return field;
@@ -220,7 +222,8 @@ function placeNewTables(tables) {
   }
 
   const x =
-    Math.max(...placed.map((table) => table.x + tableWidth)) + NEW_TABLE_GAP_X;
+    Math.max(...placed.map((table) => table.x + getTableWidth(table))) +
+    NEW_TABLE_GAP_X;
   const y = Math.min(...placed.map((table) => table.y));
 
   unplaced.forEach((table, i) => {

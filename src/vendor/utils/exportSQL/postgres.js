@@ -2,6 +2,7 @@
 // Logic unchanged; the only edits are `.js` extensions on relative imports
 // (required by Node ESM) and this header.
 // @ts-nocheck
+import { appendViews } from "../views.js";
 import {
   escapeQuotes,
   exportFieldComment,
@@ -11,7 +12,7 @@ import {
 } from "./shared.js";
 import { dbToTypes } from "../../data/datatypes.js";
 
-export function toPostgres(diagram) {
+function tablesToPostgres(diagram) {
   const enumStatements = diagram.enums
     .map(
       (e) =>
@@ -136,4 +137,8 @@ export function toPostgres(diagram) {
     .map((s) => s.trim())
     .filter(Boolean)
     .join("\n\n");
+}
+
+export function toPostgres(diagram) {
+  return appendViews(tablesToPostgres(diagram), diagram);
 }

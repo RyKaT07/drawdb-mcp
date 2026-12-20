@@ -59,10 +59,11 @@ read-modify-write.
 
 ### Vendored drawDB
 
-`src/vendor/` is drawDB copied at the SHA in `src/vendor/.upstream-sha`, with only two
-mechanical changes (`.js` import extensions, a `@ts-nocheck` header) — see
-`src/vendor/UPSTREAM.md`. **Do not add logic there.** Keeping it byte-comparable is what makes
-re-syncing a re-download. Bridging code goes in `src/model/` or `src/tools/`.
+`src/vendor/` is drawDB copied at the SHA in `src/vendor/.upstream-sha`, with only mechanical
+changes (`.js` import extensions, a `@ts-nocheck` header, the CommonJS parser shim) applied by
+`scripts/sync-vendor.mjs` — see `src/vendor/UPSTREAM.md`. **Do not add logic there.** Keeping it
+byte-comparable is what makes re-syncing a re-run of that script. Bridging code goes in
+`src/model/` or `src/tools/`.
 
 `test/compat.test.ts` validates written documents against drawDB's *own* import validator, so
 "it opens in drawDB" is a test rather than a hope.
@@ -96,7 +97,7 @@ already validates whole documents.
 - A failed bridge (busy port) warns and continues; the file tools still work.
 
 The GUI is **not** forked into this repo. `scripts/build-gui.mjs` clones drawDB at the pinned
-SHA, copies `gui/overlay/` in, and inserts three lines into `Workspace.jsx` three into `Canvas.jsx` and three into `TablesTab/SearchBar.jsx` (anchors listed in
+SHA, copies `gui/overlay/` in, and inserts lines into `Workspace.jsx`, `Canvas.jsx` and `TablesTab/SearchBar.jsx` (anchors listed in
 `src/vendor/UPSTREAM.md`). The build throws if an anchor is missing or ambiguous, so a moved
 anchor is a failed build rather than a canvas that silently never syncs.
 

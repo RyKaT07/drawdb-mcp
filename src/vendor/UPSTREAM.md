@@ -1,11 +1,11 @@
 # Vendored upstream code
 
-Everything under `src/vendor/` except the two files marked `SHIM (not upstream code)`
+Everything under `src/vendor/` except the three files marked `SHIM (not upstream code)`
 is copied from **[drawdb-io/drawdb](https://github.com/drawdb-io/drawdb)**, licensed
 **AGPL-3.0**. That license is why this package is AGPL-3.0 too.
 
-- Upstream commit: `5efc5fd10a27241f0844dfd31efff4a9e53a61fb`
-- Copied on: 2026-09-01
+- Upstream commit: `a72a92dfa6bf6d0a732d05a3d70eeb83fb19b7ef`
+- Copied on: 2026-12-20
 - Source path mapping: `src/<path>` upstream -> `src/vendor/<path>` here.
 
 ## What was changed
@@ -14,9 +14,10 @@ is copied from **[drawdb-io/drawdb](https://github.com/drawdb-io/drawdb)**, lice
    which resolves extension-less specifiers; Node ESM does not).
 2. A `// @ts-nocheck` header, so `allowJs` compilation does not type-check
    someone else's code.
+3. `@drawdb/node-sql-parser` imports point at the `node-sql-parser.js` shim
+   (the package is CommonJS; Node ESM cannot take its named export, Vite can).
 
-**No logic was modified.** Keeping it that way is what makes re-syncing with
-upstream a re-download plus a re-run of the import rewrite.
+**No logic was modified.** All three edits are applied by `scripts/sync-vendor.mjs`.
 
 ## Shims (written here, not upstream)
 
@@ -26,6 +27,8 @@ upstream a re-download plus a re-run of the import rewrite.
   for a headless server.
 - `data/databases.js` — upstream ships React icon components in the same object
   as the capability flags. This keeps the flags and `name`, drops the icons.
+  Re-check the flags by hand on every bump.
+- `node-sql-parser.js` — re-exports `Parser` from the CommonJS default export.
 
 ## The browser canvas
 
@@ -43,24 +46,28 @@ The third one matters: without it the editor restores its own IndexedDB copy on 
 the first snapshot from the server. The build throws if an anchor is missing or matches twice, so
 a moved anchor is a failed build rather than a canvas that quietly never syncs.
 
-Three more go into `src/components/EditorCanvas/Canvas.jsx` for macOS trackpads:
+Two more go into `src/components/EditorCanvas/Canvas.jsx` for right-click panning (drop them
+once upstream ships the same fix):
 
 | Anchor | Inserted |
 | --- | --- |
-| `y: prev.pan.y + e.deltaY / prev.zoom,` (plain wheel) | `x: prev.pan.x + e.deltaX / prev.zoom,`, so a sideways two-finger swipe pans |
 | `onContextMenu={(e) => {` on the canvas | `if (panning.isPanning) e.preventDefault();`, because macOS and Linux open the menu on press and it eats the pointerup |
 | `if (panning.isPanning) {` in `handlePointerMove` | stop panning when `e.buttons === 0`, so a lost pointerup cannot leave the canvas stuck in pan mode |
+
+And `src/components/EditorSidePanel/TablesTab/SearchBar.jsx` gets three inserts (imports, hooks, and
+`setTransform({ pan: getTableCenter(...) })` after `const { tableId, id, children } = node;`) so
+picking a table or field in the search pans the canvas to that table.
 
 ## Re-syncing
 
 ```bash
-SHA=<new upstream sha>
-# re-download the same file list, then re-run the import-extension rewrite
+echo <new upstream sha> > src/vendor/.upstream-sha
+node scripts/sync-vendor.mjs [new/upstream/file.js ...]   # re-downloads + re-applies the edits
+npm test && npm run build:gui
 ```
 
-Bumping `.upstream-sha` moves the GUI build too — re-run `npm run build:gui` and confirm the
-patch anchors still apply.
-
-And `src/components/EditorSidePanel/TablesTab/SearchBar.jsx` gets three inserts (imports, hooks, and the
-centering after `const { tableId, id, children } = node;`) so picking a table or field in the search
-pans the canvas to that table. Upstream later added a separate "locate" button for the same need.
+Then diff upstream's `src/data/schemas.js` and `Workspace.jsx` save payload for new document keys:
+`gui/overlay/src/mcp/useMcpSync.js` must carry every slice the editor saves (it now carries
+`views` and `sqlHeader` too), or a browser edit drops it. Re-check the `databases.js` shim flags,
+and that every vendored file's imports still resolve (`test/vendor-node.test.ts` loads them all
+under plain Node).
