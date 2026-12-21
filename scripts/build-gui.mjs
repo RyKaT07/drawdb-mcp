@@ -7,7 +7,8 @@
 // divergence that small is what makes a re-sync a bump of the SHA rather than a
 // merge.
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { brotliCompressSync, constants as zlib } from "node:zlib";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -148,6 +149,16 @@ async function main() {
   await mkdir(dirname(OUT), { recursive: true });
   await cp(built, OUT, { recursive: true });
   await rm(WORK, { recursive: true, force: true });
+
+  // Precompressed copies for the bridge to serve with `content-encoding: br`.
+  for (const entry of await readdir(OUT, { recursive: true, withFileTypes: true })) {
+    const path = join(entry.parentPath, entry.name);
+    if (!entry.isFile() || !/\.(js|css|html|svg|json)$/.test(entry.name)) continue;
+    const raw = await readFile(path);
+    if (raw.length < 1024) continue;
+    const params = { [zlib.BROTLI_PARAM_QUALITY]: 11, [zlib.BROTLI_PARAM_SIZE_HINT]: raw.length };
+    await writeFile(`${path}.br`, brotliCompressSync(raw, { params }));
+  }
 
   console.log(`drawdb-mcp: GUI ready at ${OUT}`);
 }

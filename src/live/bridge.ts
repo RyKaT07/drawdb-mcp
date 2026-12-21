@@ -203,8 +203,20 @@ function serveStatic(req: IncomingMessage, res: ServerResponse, guiDir: string |
     if (inside) {
       const info = await stat(candidate).catch(() => undefined);
       if (info?.isFile()) {
-        res.writeHead(200, { "content-type": MIME[extname(candidate)] ?? "application/octet-stream" });
-        createReadStream(candidate).pipe(res);
+        const headers: Record<string, string> = {
+          "content-type": MIME[extname(candidate)] ?? "application/octet-stream",
+          // Vite puts a content hash in every name under /assets/.
+          "cache-control": requested.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+          vary: "accept-encoding",
+        };
+        // build-gui.mjs writes a `.br` next to each text asset (the main bundle is 22 MB raw, 2.5 MB as br).
+        let file = candidate;
+        if (/\bbr\b/.test(String(req.headers["accept-encoding"] ?? "")) && existsSync(`${candidate}.br`)) {
+          file = `${candidate}.br`;
+          headers["content-encoding"] = "br";
+        }
+        res.writeHead(200, headers);
+        createReadStream(file).pipe(res);
         return;
       }
     }
@@ -214,7 +226,7 @@ function serveStatic(req: IncomingMessage, res: ServerResponse, guiDir: string |
     // for Vercel's analytics script, which does not exist off Vercel.
     const index = join(guiDir, "index.html");
     if (!extname(requested) && existsSync(index)) {
-      res.writeHead(200, { "content-type": MIME[".html"] });
+      res.writeHead(200, { "content-type": MIME[".html"], "cache-control": "no-cache" });
       createReadStream(index).pipe(res);
       return;
     }

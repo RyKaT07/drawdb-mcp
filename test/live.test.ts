@@ -1,6 +1,7 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { brotliCompressSync } from "node:zlib";
 
 import WebSocket from "ws";
 import { afterEach, describe, expect, it } from "vitest";
@@ -199,6 +200,23 @@ describe("live bridge", () => {
     const route = await fetch(`${bridge.url}/editor/diagrams/abc`);
     expect(route.status).toBe(200);
     expect(await route.text()).toContain("<title>app</title>");
+  });
+
+  it("serves the precompressed asset with long caching", async () => {
+    const gui = await mkdtemp(join(tmpdir(), "drawdb-gui-"));
+    await mkdir(join(gui, "assets"));
+    await writeFile(join(gui, "assets", "index-abc.js"), "raw");
+    await writeFile(join(gui, "assets", "index-abc.js.br"), brotliCompressSync("from br"));
+    bridge = await startLiveBridge(await scratchStore(), { guiDir: gui });
+
+    const br = await fetch(`${bridge.url}/assets/index-abc.js`, { headers: { "accept-encoding": "br" } });
+    expect(br.headers.get("content-encoding")).toBe("br");
+    expect(br.headers.get("cache-control")).toContain("immutable");
+    expect(await br.text()).toBe("from br");
+
+    const plain = await fetch(`${bridge.url}/assets/index-abc.js`, { headers: { "accept-encoding": "identity" } });
+    expect(plain.headers.get("content-encoding")).toBeNull();
+    expect(await plain.text()).toBe("raw");
   });
 
   it("serves an instructions page when the GUI has not been built", async () => {
